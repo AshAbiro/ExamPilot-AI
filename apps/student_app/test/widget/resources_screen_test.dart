@@ -34,6 +34,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(adapter.requests.last.queryParameters['q'], 'format');
 
+    // The filter chips scroll horizontally; on a phone this one starts off-screen.
+    await tester.ensureVisible(find.text('Syllabus'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Syllabus'));
     await tester.pumpAndSettle();
     expect(adapter.requests.last.queryParameters['category'], 'syllabus');
