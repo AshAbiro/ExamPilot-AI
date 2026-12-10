@@ -79,3 +79,8 @@ All notable changes are recorded here. The format follows
 - PostgreSQL job queue and opt-in scheduler; authenticated local-only admin API; operator CLI; CSV/JSON export.
 - Public sources/taxonomy API; **public resource visibility tightened** to approved + public display permitted.
 - Flutter resource explorer (en/bn). Migration 0002.
+- CI: discovery CLI smoke test and offline benchmark steps.
+
+### Fixed — Phase 1.2 CI run (2026-12-11)
+- Live API integration test expected a public seed resource; under the tightened visibility policy none is public, so it now asserts an empty public list and checks `/api/v1/sources`.
+- Resources widget test tapped a filter chip that starts off-screen on phones; it now scrolls it into view first.

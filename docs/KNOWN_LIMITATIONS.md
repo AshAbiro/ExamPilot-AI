@@ -54,7 +54,8 @@ of this replaces running `flutter test`.
 
 ## Phase 1.2
 
-- Flutter tests cannot run on this machine (Smart App Control); only `flutter analyze` ran.
+- Flutter tests cannot run on this machine (Smart App Control); only `flutter analyze` ran locally. They run in CI (49 passed on `0500a88`).
+- dependency-review cannot run: the repository's dependency graph is disabled (HTTP 403 from the API). `pip-audit` in the backend workflow still runs and passes.
 - BRACU's sitemap returns 403 to the bot; NSU admissions disallows bots; several BD government sites were unreachable on 2026-12-10.
 - GitHub discovery is unauthenticated (60 requests/hour per IP); quota was exhausted during verification.
 - Sitemap entries have no titles; titles fall back to the URL path until a reviewer edits them.

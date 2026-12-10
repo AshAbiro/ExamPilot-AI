@@ -6,7 +6,7 @@ exit criteria. Dates are not committed.
 | Phase | Name | Main outcomes | Exit criteria |
 |---|---|---|---|
 | **1.1** | Project foundation | Monorepo, backend + DB + migrations, exam & resource registries, licensing workflow, AI abstraction, Flutter shell connected to the exam API, Docker, CI, docs | All checks green locally **and in CI**, including Flutter builds |
-| 1.2 | Toolchain verification and app hardening | Run Flutter analyze/tests, Android/Windows builds, iOS CI build, Docker stack; fix what they reveal; accessibility pass; native Bangla review of strings | CI green on all platforms; app manually tested on an Android emulator and Windows |
+| **1.2** | Resource discovery (re-scoped 2026-12-10; toolchain verification folded in) | Metadata-only discovery from registered sources, classification, duplicate detection, rights workflow, admin API/CLI, scheduler (off by default), Flutter resource explorer; Flutter tests/builds and Docker verified in CI | CI green (done on `0500a88`, PR #2); nothing approved without verified rights. Still open: native Bangla review, manual device testing, accessibility pass |
 | 1.3 | Content model | Tables and APIs for questions, passages, audio, answer keys; content import pipeline for **approved** sources only; reviewer tooling (CLI) | Licensed sample content flows end to end with audit trail |
 | 1.4 | Practice engine (objective items) | Practice sessions, timing, auto-scoring for objective questions, results screen | Learner completes a timed practice set offline-tolerant |
 | 1.5 | AI provider integration | First authorised provider behind the gateway, prices, quotas, kill switch, evaluation harness | Evaluation thresholds met; cost per request known |
@@ -26,8 +26,8 @@ exit criteria. Dates are not committed.
 | 1.19 | Store readiness | App signing, store listings, privacy notice, legal review | Store submissions accepted |
 | 1.20 | Pilot launch | Limited pilot with real learners, feedback loop | Pilot success metrics agreed and measured |
 
-Phase 1.2 must not start until Phase 1.1 is accepted.
+Phase 1.3 must not start until Phase 1.2 is accepted and PR #2 is merged with the owner's approval.
 
 ## Phase 1.2
 
-Phase 1.2 (resource discovery) implemented; Phase 1.3 bulk acquisition not started.
+Phase 1.2 (resource discovery) implemented; CI green on `0500a88` ([PR #2](https://github.com/AshAbiro/ExamPilot-AI/pull/2), not merged). Phase 1.3 bulk acquisition not started.
