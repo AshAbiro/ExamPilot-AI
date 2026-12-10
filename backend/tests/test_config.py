@@ -14,7 +14,14 @@ def build(**values: object) -> Settings:
     return Settings(_env_file=None, **values)  # pyright: ignore[reportCallIssue, reportArgumentType]
 
 
-def test_database_url_is_required() -> None:
+def _clear_database_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """CI exports real connection URLs; these tests need them absent."""
+    for name in ("EXAMPILOT_DATABASE_URL", "EXAMPILOT_MIGRATION_DATABASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_database_url_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_database_env(monkeypatch)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
 
@@ -100,6 +107,7 @@ def test_migration_settings_prefer_owner_url() -> None:
     assert settings.resolve_url().username == "owner"
 
 
-def test_migration_settings_require_a_url() -> None:
+def test_migration_settings_require_a_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_database_env(monkeypatch)
     with pytest.raises(ValueError, match="EXAMPILOT_MIGRATION_DATABASE_URL"):
         MigrationSettings(_env_file=None).resolve_url()  # pyright: ignore[reportCallIssue]

@@ -38,6 +38,8 @@ Future<FakeHttpAdapter> pumpTestApp(
       retry: (retryCount, error) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        // The address shown in the UI must match the fake client in use.
+        apiBaseUrlProvider.overrideWithValue(testBaseUrl),
         dioProvider.overrideWithValue(fakeDio(adapter)),
         appRouterProvider.overrideWithValue(router),
       ],
