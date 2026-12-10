@@ -1,0 +1,75 @@
+# Install once:  .venv\Scripts\python.exe -m pre_commit install
+# Run manually:  .venv\Scripts\python.exe -m pre_commit run --all-files
+#
+# All hooks run from the project environment (`uv run --no-sync python -m ...`)
+# so they use the locked versions and work on machines where Smart App
+# Control blocks console-script launchers.
+repos:
+  - repo: local
+    hooks:
+      # Generic file hygiene (pre-commit-hooks, installed in the dev group).
+      - id: check-added-large-files
+        name: check for added large files
+        entry: uv run --no-sync python -m pre_commit_hooks.check_added_large_files --maxkb=1024
+        language: system
+      - id: check-merge-conflict
+        name: check for merge conflicts
+        entry: uv run --no-sync python -m pre_commit_hooks.check_merge_conflict
+        language: system
+        types: [text]
+      - id: check-yaml
+        name: check yaml
+        entry: uv run --no-sync python -m pre_commit_hooks.check_yaml
+        language: system
+        types: [yaml]
+      - id: check-json
+        name: check json
+        entry: uv run --no-sync python -m pre_commit_hooks.check_json
+        language: system
+        types: [json]
+        exclude: ^\.vscode/   # VS Code files are JSON with comments
+      - id: detect-private-key
+        name: detect private key
+        entry: uv run --no-sync python -m pre_commit_hooks.detect_private_key
+        language: system
+        types: [text]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: uv run --no-sync python -m pre_commit_hooks.end_of_file_fixer
+        language: system
+        types: [text]
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: uv run --no-sync python -m pre_commit_hooks.trailing_whitespace_fixer
+        language: system
+        types: [text]
+      - id: no-env-files
+        name: refuse committing .env files
+        entry: .env files must not be committed (use .env.example)
+        language: fail
+        files: (^|/)\.env($|\.)
+        exclude: \.env\.example$
+
+      # Python quality gates (same as CI).
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --no-sync python -m ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --no-sync python -m ruff check --fix
+        language: system
+        types: [python]
+      - id: pyright
+        name: pyright (strict)
+        entry: uv run --no-sync python -m pyright
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: source-registry
+        name: validate source registry
+        entry: uv run --no-sync python -m data_pipeline.source_registry validate
+        language: system
+        files: ^data_pipeline/source_registry/
+        pass_filenames: false

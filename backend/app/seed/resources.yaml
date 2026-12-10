@@ -1,0 +1,42 @@
+# Development seed: discovered resource records (schema_version 1).
+#
+# Pointers to public official pages only. No content is stored. Every record is
+# discovered / licence unknown / not acquired, which is exactly what the
+# licensing policy requires for un-reviewed material.
+
+schema_version: 1
+resources:
+  - title: IELTS Academic test format page
+    source: ielts-official
+    source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+    resource_category: exam_guide
+    exam: ielts-academic
+    subject: english-language
+    language: en
+    retrieval_date: 2026-12-10
+    license: OFFICIAL-REFERENCE-ONLY
+  - title: IELTS General Training test format page
+    source: ielts-official
+    source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+    resource_category: exam_guide
+    exam: ielts-general-training
+    subject: english-language
+    language: en
+    retrieval_date: 2026-12-10
+    license: OFFICIAL-REFERENCE-ONLY
+  - title: IELTS scoring in detail
+    source: ielts-official
+    source_url: https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail
+    resource_category: exam_guide
+    exam: ielts-academic
+    subject: english-language
+    language: en
+    retrieval_date: 2026-12-10
+    license: OFFICIAL-REFERENCE-ONLY
+  - title: BRAC University admission sample questions page
+    source: bracu-admissions-sample-questions
+    source_url: https://www.bracu.ac.bd/admissions/sample-questions
+    resource_category: sample_questions
+    exam: bracu-admission
+    language: en
+    license: UNKNOWN

@@ -1,0 +1,78 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "infrastructure/docker/**"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "backend/**"
+      - "ai_engine/**"
+      - "data_pipeline/**"
+      - ".github/workflows/docker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-smoke:
+    name: Compose stack smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Create .env with random passwords
+        run: python scripts/bootstrap_env.py
+
+      - name: Create the external data volume
+        run: docker volume create exampilot_pgdata
+
+      - name: Start stack
+        run: docker compose up -d --build
+
+      - name: Wait for readiness
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/ready; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "API did not become ready" >&2
+          exit 1
+
+      - name: Seed development registry and query it
+        run: |
+          docker compose run --rm migrate python -m app.cli seed-dev
+          curl -fsS "http://127.0.0.1:8000/api/v1/exams?page_size=5" | python -c "import json,sys; d=json.load(sys.stdin); assert d['total'] >= 8, d; print('exams:', d['total'])"
+
+      - name: PostgreSQL must not be published to the host
+        # Depending on the Compose version, an unpublished port either fails
+        # or prints ":0"; only a real host binding counts as published.
+        run: |
+          published="$(docker compose port db 5432 2>/dev/null || true)"
+          if [ -n "$published" ] && [ "$published" != ":0" ]; then
+            echo "PostgreSQL port is published at $published" >&2
+            exit 1
+          fi
+          echo "PostgreSQL is not published to the host"
+
+      - name: API runs as non-root
+        run: test "$(docker compose exec -T api id -u)" != "0"
+
+      - name: down -v keeps the external data volume
+        run: |
+          docker compose down -v
+          docker volume inspect exampilot_pgdata > /dev/null
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color

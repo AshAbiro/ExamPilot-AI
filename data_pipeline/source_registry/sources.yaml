@@ -1,0 +1,199 @@
+# ExamPilot AI — source registry (schema_version 1).
+#
+# These are CANDIDATE sources discovered in Phase 1.1. Being listed here grants
+# no permission to copy, redistribute, commercially use or train AI models on
+# anything. Every entry is imported with review_status=discovered and
+# acquisition_allowed=false. See docs/DATA_LICENSING_POLICY.md.
+#
+# Validate:   python -m data_pipeline.source_registry validate
+# Link check: python -m data_pipeline.source_registry check-links
+# Import:     python -m app.cli import-sources   (run from repo root, backend on PYTHONPATH)
+
+schema_version: 1
+sources:
+  # ------------------------------------------------------------ IELTS
+  - slug: ielts-official
+    name: IELTS (official website)
+    organization: IELTS Partners (British Council, IDP IELTS, Cambridge University Press & Assessment)
+    base_url: https://ielts.org/
+    source_type: official_exam_provider
+    languages: [en]
+    licensing_notes: >-
+      Official reference for test format and rules. IELTS names and logos are
+      registered trade marks. No reuse rights assumed; link and cite only.
+  - slug: british-council-bangladesh
+    name: British Council Bangladesh
+    organization: British Council
+    base_url: https://www.britishcouncil.org.bd/
+    source_type: official_exam_provider
+    is_potential_licensing_partner: true
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+  - slug: idp-ielts-bangladesh
+    name: IDP IELTS Bangladesh
+    organization: IDP Education
+    base_url: https://ielts.idp.com/bangladesh
+    source_type: official_exam_provider
+    is_potential_licensing_partner: true
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+  - slug: cambridge-english
+    name: Cambridge English
+    organization: Cambridge University Press & Assessment
+    base_url: https://www.cambridgeenglish.org/
+    source_type: official_exam_provider
+    is_potential_licensing_partner: true
+    country: GB
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+
+  # ------------------------------------------------------------ Private universities (Bangladesh)
+  - slug: bracu-admissions-sample-questions
+    name: BRAC University admission sample questions
+    organization: BRAC University
+    base_url: https://www.bracu.ac.bd/admissions/sample-questions
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Publicly viewable does not mean reusable. Rights unknown until confirmed with the university.
+  - slug: nsu-admissions
+    name: North South University Admissions
+    organization: North South University
+    base_url: https://admissions.northsouth.edu/
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown.
+  - slug: aiub
+    name: American International University-Bangladesh
+    organization: American International University-Bangladesh (AIUB)
+    base_url: https://www.aiub.edu/
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown.
+  - slug: iub
+    name: Independent University, Bangladesh
+    organization: Independent University, Bangladesh (IUB)
+    base_url: https://iub.edu.bd/
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown.
+  - slug: ewu
+    name: East West University
+    organization: East West University (EWU)
+    base_url: https://www.ewubd.edu/
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown.
+  - slug: uiu
+    name: United International University
+    organization: United International University (UIU)
+    base_url: https://www.uiu.ac.bd/
+    source_type: educational_institution
+    country: BD
+    languages: [en]
+    licensing_notes: Not reviewed. Rights unknown.
+
+  # ------------------------------------------------------------ Government (Bangladesh)
+  - slug: nctb
+    name: National Curriculum and Textbook Board
+    organization: National Curriculum and Textbook Board (NCTB), Government of Bangladesh
+    base_url: https://nctb.gov.bd/
+    source_type: government_organization
+    country: BD
+    languages: [bn, en]
+    licensing_notes: >-
+      Not reviewed. Government publication does not by itself grant reuse
+      rights; terms for textbooks must be confirmed before any use.
+  - slug: dhaka-education-board
+    name: Board of Intermediate and Secondary Education, Dhaka
+    organization: Board of Intermediate and Secondary Education, Dhaka
+    base_url: https://dhakaeducationboard.gov.bd/
+    source_type: government_organization
+    country: BD
+    languages: [bn, en]
+    licensing_notes: Not reviewed. Rights unknown.
+  - slug: bpsc
+    name: Bangladesh Public Service Commission
+    organization: Bangladesh Public Service Commission (BPSC)
+    base_url: https://bpsc.gov.bd/
+    source_type: government_organization
+    country: BD
+    languages: [bn, en]
+    licensing_notes: Not reviewed. Rights unknown.
+
+  # ------------------------------------------------------------ Research datasets and open resources
+  - slug: huggingface-datasets
+    name: Hugging Face Datasets
+    organization: Hugging Face
+    base_url: https://huggingface.co/datasets
+    source_type: research_dataset_repository
+    languages: [en, bn]
+    licensing_notes: >-
+      Licences are declared per dataset and vary (including research-only and
+      non-commercial). Each dataset must be reviewed individually.
+  - slug: openslr
+    name: OpenSLR
+    organization: OpenSLR
+    base_url: https://www.openslr.org/
+    source_type: research_dataset_repository
+    languages: [en, bn]
+    licensing_notes: Licences are declared per resource. Each resource must be reviewed individually.
+  - slug: project-gutenberg
+    name: Project Gutenberg
+    organization: Project Gutenberg Literary Archive Foundation
+    base_url: https://www.gutenberg.org/
+    source_type: open_educational_resource
+    country: US
+    languages: [en]
+    licensing_notes: >-
+      Many works are described as public domain in the United States; status
+      can differ by country, and Project Gutenberg's own terms of use and
+      trade mark apply. Verify per work and per jurisdiction.
+  - slug: princeton-wordnet
+    name: WordNet
+    organization: Princeton University
+    base_url: https://wordnet.princeton.edu/
+    source_type: research_dataset_repository
+    country: US
+    languages: [en]
+    licensing_notes: Distributed under its own WordNet licence; confirm terms before use.
+  - slug: world-bank-open-data
+    name: World Bank Open Data
+    organization: The World Bank
+    base_url: https://data.worldbank.org/
+    source_type: research_dataset_repository
+    languages: [en]
+    licensing_notes: Licence terms are published per dataset; confirm before use.
+  - slug: wikimedia-commons
+    name: Wikimedia Commons
+    organization: Wikimedia Foundation
+    base_url: https://commons.wikimedia.org/
+    source_type: open_educational_resource
+    languages: [en, bn]
+    licensing_notes: >-
+      Licences are declared per file (public domain, CC0, CC BY, CC BY-SA and
+      others). Each file must be reviewed and attributed individually.
+  - slug: benqa
+    name: BEnQA benchmark (GitHub)
+    organization: BEnQA authors (GitHub repository sheikhshafayat/BEnQA)
+    base_url: https://github.com/sheikhshafayat/BEnQA
+    source_type: research_dataset_repository
+    languages: [bn, en]
+    licensing_notes: >-
+      Research benchmark. Repository licence and the rights to the underlying
+      exam questions must both be confirmed before any use.
+  - slug: banglabert
+    name: BanglaBERT (GitHub)
+    organization: CSE BUET NLP Group (csebuetnlp)
+    base_url: https://github.com/csebuetnlp/banglabert
+    source_type: research_dataset_repository
+    languages: [bn]
+    licensing_notes: >-
+      Model and code repository. Licence terms for code and model weights must
+      be confirmed before integration.

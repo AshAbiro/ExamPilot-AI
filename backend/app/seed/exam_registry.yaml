@@ -1,0 +1,221 @@
+# ExamPilot AI — examination registry (DEVELOPMENT SEED, schema_version 1).
+#
+# Rules for this file (see AGENTS.md):
+#  * Never invent durations, scoring, negative marking or section formats.
+#    Numeric/format facts appear ONLY with a source_url they were read from.
+#  * verification_status reflects what was actually checked, and when.
+#  * Every record is imported with record_origin=development_seed.
+#
+# IELTS facts below were read from ielts.org on 2026-12-10 (quoted wording in
+# duration_notes). University admission formats have NOT been verified yet.
+
+schema_version: 1
+subjects:
+  - {slug: english-language, name: English language, name_bn: ইংরেজি ভাষা}
+  - {slug: bangla-language, name: Bangla language, name_bn: বাংলা ভাষা}
+  - {slug: mathematics, name: Mathematics, name_bn: গণিত}
+  - {slug: analytical-reasoning, name: Analytical reasoning, name_bn: বিশ্লেষণী যুক্তি}
+  - {slug: general-knowledge, name: General knowledge, name_bn: সাধারণ জ্ঞান}
+  - {slug: physics, name: Physics, name_bn: পদার্থবিজ্ঞান}
+  - {slug: chemistry, name: Chemistry, name_bn: রসায়ন}
+  - {slug: biology, name: Biology, name_bn: জীববিজ্ঞান}
+
+exams:
+  # ------------------------------------------------------------------ IELTS
+  - slug: ielts-academic
+    name: IELTS Academic
+    short_name: IELTS Academic
+    family: ielts
+    provider_name: IELTS Partners (British Council, IDP IELTS, Cambridge University Press & Assessment)
+    official_website: https://ielts.org/
+    category: language_proficiency
+    supported_languages: [en]
+    description: >-
+      English language proficiency test. ExamPilot AI is an independent
+      preparation tool and is not affiliated with or endorsed by IELTS.
+    verification_status: partially_verified
+    verification_notes: >-
+      Section names, section timings and the Listening/Reading question counts
+      were read from ielts.org on 2026-12-10. Writing and Speaking task details
+      and per-section question counts for Writing/Speaking are not yet recorded.
+    availability_status: planned
+    subjects: [english-language]
+    source_references:
+      - {title: "IELTS Academic test (ielts.org)", url: "https://ielts.org/take-a-test/test-types/ielts-academic-test", retrieved_on: 2026-12-10}
+      - {title: "IELTS scoring in detail (ielts.org)", url: "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail", retrieved_on: 2026-12-10}
+    versions:
+      - version_label: format-2026-12
+        is_current: true
+        verification_status: partially_verified
+        source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+        notes: >-
+          Format as published on ielts.org when retrieved on 2026-12-10. The page
+          states a total test time of 2 hours and 45 minutes. No effective dates are
+          published on that page, so effective_from/effective_to are left empty.
+        sections:
+          - slug: listening
+            name: Listening
+            position: 1
+            duration_minutes: 30
+            duration_notes: Approximately 30 minutes
+            question_count: 40
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+            description: Question count (40) from the ielts.org scoring page.
+          - slug: reading
+            name: Reading
+            position: 2
+            duration_minutes: 60
+            duration_notes: 60 minutes (including transfer time)
+            question_count: 40
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+            description: Question count (40) from the ielts.org scoring page.
+          - slug: writing
+            name: Writing
+            position: 3
+            duration_minutes: 60
+            duration_notes: 60 minutes
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+          - slug: speaking
+            name: Speaking
+            position: 4
+            duration_notes: 11–14 minutes
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-academic-test
+            description: Duration is a range, so duration_minutes is left empty.
+
+  - slug: ielts-general-training
+    name: IELTS General Training
+    short_name: IELTS GT
+    family: ielts
+    provider_name: IELTS Partners (British Council, IDP IELTS, Cambridge University Press & Assessment)
+    official_website: https://ielts.org/
+    category: language_proficiency
+    supported_languages: [en]
+    description: >-
+      English language proficiency test. ExamPilot AI is an independent
+      preparation tool and is not affiliated with or endorsed by IELTS.
+    verification_status: partially_verified
+    verification_notes: >-
+      Section names and timings were read from ielts.org on 2026-12-10. The page
+      states that Listening and Speaking are the same as in IELTS Academic, while
+      Reading and Writing differ. A total test time is not stated on that page.
+    availability_status: planned
+    subjects: [english-language]
+    source_references:
+      - {title: "IELTS General Training test (ielts.org)", url: "https://ielts.org/take-a-test/test-types/ielts-general-training-test", retrieved_on: 2026-12-10}
+      - {title: "IELTS scoring in detail (ielts.org)", url: "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail", retrieved_on: 2026-12-10}
+    versions:
+      - version_label: format-2026-12
+        is_current: true
+        verification_status: partially_verified
+        source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+        notes: Format as published on ielts.org when retrieved on 2026-12-10.
+        sections:
+          - slug: listening
+            name: Listening
+            position: 1
+            duration_minutes: 30
+            duration_notes: Approximately 30 minutes (plus 10 minutes to transfer your answers to an answer sheet)
+            question_count: 40
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+            description: Question count (40) from the ielts.org scoring page.
+          - slug: reading
+            name: Reading
+            position: 2
+            duration_minutes: 60
+            duration_notes: 60 minutes (including transfer time)
+            question_count: 40
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+            description: Question count (40) from the ielts.org scoring page.
+          - slug: writing
+            name: Writing
+            position: 3
+            duration_minutes: 60
+            duration_notes: 60 minutes
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+          - slug: speaking
+            name: Speaking
+            position: 4
+            duration_notes: 11–14 minutes
+            verification_status: verified
+            source_url: https://ielts.org/take-a-test/test-types/ielts-general-training-test
+            description: Duration is a range, so duration_minutes is left empty.
+
+  # ------------------------------------------------------------------ Private university admissions (Bangladesh)
+  # Only identity metadata is recorded. Test format, subjects, timing, scoring
+  # and negative marking are deliberately absent until verified from each
+  # university's official admission pages.
+  - slug: bracu-admission
+    name: BRAC University admission test
+    short_name: BRACU admission
+    family: bd-private-university-admission
+    provider_name: BRAC University
+    official_website: https://www.bracu.ac.bd/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified. A public sample-questions page exists (see resource registry).
+    availability_status: planned
+    source_references:
+      - {title: "BRAC University admission sample questions", url: "https://www.bracu.ac.bd/admissions/sample-questions", retrieved_on: 2026-12-10}
+  - slug: nsu-admission
+    name: North South University admission test
+    short_name: NSU admission
+    family: bd-private-university-admission
+    provider_name: North South University
+    official_website: https://admissions.northsouth.edu/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified.
+    availability_status: planned
+  - slug: aiub-admission
+    name: AIUB admission test
+    short_name: AIUB admission
+    family: bd-private-university-admission
+    provider_name: American International University-Bangladesh
+    official_website: https://www.aiub.edu/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified.
+    availability_status: planned
+  - slug: iub-admission
+    name: IUB admission test
+    short_name: IUB admission
+    family: bd-private-university-admission
+    provider_name: Independent University, Bangladesh
+    official_website: https://iub.edu.bd/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified.
+    availability_status: planned
+  - slug: ewu-admission
+    name: East West University admission test
+    short_name: EWU admission
+    family: bd-private-university-admission
+    provider_name: East West University
+    official_website: https://www.ewubd.edu/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified.
+    availability_status: planned
+  - slug: uiu-admission
+    name: UIU admission test
+    short_name: UIU admission
+    family: bd-private-university-admission
+    provider_name: United International University
+    official_website: https://www.uiu.ac.bd/
+    category: university_admission
+    supported_languages: []
+    verification_status: unverified
+    verification_notes: Admission test format not yet verified.
+    availability_status: planned

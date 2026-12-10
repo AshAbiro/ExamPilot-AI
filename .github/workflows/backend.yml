@@ -1,0 +1,105 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, type-check, test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          # Throwaway superuser for an ephemeral CI container. Application
+          # roles get random passwords in a step below.
+          POSTGRES_PASSWORD: ci-ephemeral-superuser
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      EXAMPILOT_LOCALDB_PORT: "5432"
+      EXAMPILOT_DB_SUPERUSER_PASSWORD: ci-ephemeral-superuser
+      EXAMPILOT_REQUIRE_DB_TESTS: "1"
+      EXAMPILOT_AI_PROVIDER: none
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Pyright (strict)
+        run: uv run pyright
+
+      - name: Validate source registry
+        run: uv run python -m data_pipeline.source_registry validate
+
+      - name: Generate throwaway database role passwords
+        run: |
+          for name in OWNER APP; do
+            value="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+            echo "::add-mask::$value"
+            echo "EXAMPILOT_DB_${name}_PASSWORD=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Configure connection URLs
+        run: |
+          base="127.0.0.1:5432"
+          {
+            echo "EXAMPILOT_DATABASE_URL=postgresql+psycopg://exampilot_app:${EXAMPILOT_DB_APP_PASSWORD}@${base}/exampilot"
+            echo "EXAMPILOT_MIGRATION_DATABASE_URL=postgresql+psycopg://exampilot_owner:${EXAMPILOT_DB_OWNER_PASSWORD}@${base}/exampilot"
+            echo "EXAMPILOT_TEST_DATABASE_URL=postgresql+psycopg://exampilot_owner:${EXAMPILOT_DB_OWNER_PASSWORD}@${base}/exampilot_test"
+          } >> "$GITHUB_ENV"
+
+      - name: Provision roles and databases
+        run: uv run python scripts/localdb.py provision
+
+      - name: Unit and database tests
+        run: uv run pytest -q --cov=app --cov=ai_engine --cov=data_pipeline --cov-report=term-missing:skip-covered
+
+      - name: Live API integration check (migrate, seed, serve, test)
+        run: uv run python scripts/integration_check.py
+
+  audit:
+    name: Dependency vulnerability audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Export locked runtime requirements
+        run: uv export --frozen --no-dev --no-emit-project --format requirements-txt -o requirements-audit.txt
+      - name: pip-audit
+        run: uvx --from 'pip-audit>=2.10,<3' pip-audit --disable-pip --require-hashes -r requirements-audit.txt

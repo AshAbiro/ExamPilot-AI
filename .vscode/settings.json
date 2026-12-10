@@ -1,0 +1,52 @@
+{
+  // Python: the project virtual environment (created by scripts/setup.ps1).
+  // On macOS/Linux select .venv/bin/python with "Python: Select Interpreter".
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.analysis.typeCheckingMode": "strict",
+  "python.analysis.extraPaths": ["backend"],
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["-q"],
+  "python.envFile": "${workspaceFolder}/.env",
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit",
+      "source.fixAll.ruff": "explicit"
+    }
+  },
+
+  // Flutter / Dart
+  "dart.lineLength": 100,
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.rulers": [100],
+    "editor.tabSize": 2
+  },
+
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
+  },
+  "search.exclude": {
+    ".localdb": true,
+    ".venv": true,
+    "**/build": true,
+    "**/.dart_tool": true,
+    "uv.lock": true
+  },
+  "files.watcherExclude": {
+    "**/.localdb/**": true,
+    "**/.venv/**": true,
+    "**/build/**": true
+  },
+  "[powershell]": {
+    "files.eol": "\r\n"
+  }
+}

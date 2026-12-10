@@ -1,0 +1,103 @@
+# Reference licence/rights regimes (schema_version 1).
+#
+# Licence-level permissions are DEFAULTS that describe the regime in general.
+# They never approve a specific resource: each resource still records its own
+# license_status, permission evidence and commercial/redistribution/AI-training
+# status, all defaulting to "unknown". AI-training permission is "conditional"
+# even for permissive licences because attribution, share-alike and
+# jurisdiction-specific rules need case-by-case legal review.
+
+schema_version: 1
+licenses:
+  - identifier: UNKNOWN
+    name: Unknown licence
+    category: unknown
+    commercial_use: unknown
+    redistribution: unknown
+    ai_training: unknown
+    notes: Default for every newly discovered resource. Can never be approved.
+  - identifier: ALL-RIGHTS-RESERVED
+    name: All rights reserved (copyright restricted)
+    category: copyright_restricted
+    commercial_use: not_allowed
+    redistribution: not_allowed
+    ai_training: not_allowed
+    notes: Use requires an explicit licence from the rights holder.
+  - identifier: OFFICIAL-REFERENCE-ONLY
+    name: Official reference (link and cite only)
+    category: official_reference
+    commercial_use: not_allowed
+    redistribution: not_allowed
+    ai_training: not_allowed
+    notes: Official exam-provider pages used to verify facts. Facts may be cited; content is not copied.
+  - identifier: PUBLIC-DOMAIN
+    name: Public domain (jurisdiction must be recorded per resource)
+    category: public_domain
+    commercial_use: allowed
+    redistribution: allowed
+    ai_training: conditional
+  - identifier: CC0-1.0
+    name: Creative Commons Zero v1.0 Universal
+    category: open_license
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    commercial_use: allowed
+    redistribution: allowed
+    ai_training: conditional
+  - identifier: CC-BY-4.0
+    name: Creative Commons Attribution 4.0 International
+    category: open_license
+    url: https://creativecommons.org/licenses/by/4.0/
+    commercial_use: allowed
+    redistribution: allowed
+    ai_training: conditional
+    requires_attribution: true
+  - identifier: CC-BY-SA-4.0
+    name: Creative Commons Attribution-ShareAlike 4.0 International
+    category: open_license
+    url: https://creativecommons.org/licenses/by-sa/4.0/
+    commercial_use: allowed
+    redistribution: conditional
+    ai_training: conditional
+    requires_attribution: true
+    notes: Adaptations must be shared under the same licence.
+  - identifier: CC-BY-NC-4.0
+    name: Creative Commons Attribution-NonCommercial 4.0 International
+    category: open_license
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+    commercial_use: not_allowed
+    redistribution: conditional
+    ai_training: conditional
+    requires_attribution: true
+  - identifier: RESEARCH-ONLY
+    name: Research-only / non-commercial dataset terms
+    category: research_only
+    commercial_use: not_allowed
+    redistribution: not_allowed
+    ai_training: conditional
+  - identifier: COMMERCIAL-LICENSE
+    name: Commercial licence agreement (terms per contract)
+    category: commercial_license
+    commercial_use: conditional
+    redistribution: conditional
+    ai_training: conditional
+  - identifier: USER-AUTHORIZED-PRIVATE
+    name: User-authorised private material
+    category: user_authorized_private
+    commercial_use: not_allowed
+    redistribution: not_allowed
+    ai_training: not_allowed
+    notes: Uploaded by a user for their own study. Never shared with other users or used for training.
+  - identifier: ORIGINAL-HUMAN
+    name: Original content authored by ExamPilot contributors
+    category: original_human_authored
+    commercial_use: allowed
+    redistribution: allowed
+    ai_training: allowed
+    notes: Requires a contributor agreement assigning or licensing rights to the project.
+  - identifier: ORIGINAL-AI-ASSISTED
+    name: Original AI-assisted content reviewed by ExamPilot staff
+    category: original_ai_assisted
+    commercial_use: conditional
+    redistribution: conditional
+    ai_training: conditional
+    notes: Depends on the AI provider's terms and on human review; record both per resource.

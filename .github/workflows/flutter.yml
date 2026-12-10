@@ -1,0 +1,113 @@
+name: flutter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+
+defaults:
+  run:
+    working-directory: apps/student_app
+
+jobs:
+  analyze-test:
+    name: Analyze and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - name: Analyze
+        run: flutter analyze
+      - name: Unit and widget tests
+        run: flutter test --coverage
+
+  build-android:
+    name: Build Android (debug APK)
+    needs: analyze-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate platform folders
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/flutter_bootstrap.ps1
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: student-app-android-debug
+          path: apps/student_app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+  build-windows:
+    name: Build Windows (release, unsigned)
+    needs: analyze-test
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate platform folders
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/flutter_bootstrap.ps1
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: student-app-windows
+          path: apps/student_app/build/windows/x64/runner/Release
+          retention-days: 7
+
+  build-ios:
+    name: Build iOS (no code signing)
+    needs: analyze-test
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Generate platform folders
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/flutter_bootstrap.ps1
+      # Unsigned build: proves the project compiles for iOS. Installing on a
+      # device or publishing needs an Apple Developer account and signing.
+      - run: flutter build ios --release --no-codesign

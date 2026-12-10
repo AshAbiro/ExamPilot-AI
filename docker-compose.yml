@@ -1,0 +1,94 @@
+# ExamPilot AI — local container stack (PostgreSQL + one-shot migrations + API).
+#
+#   docker volume create exampilot_pgdata      # once; see below
+#   docker compose up -d --build
+#   docker compose run --rm migrate python -m app.cli seed-dev   # optional dev data
+#
+# Secrets are read from .env (created by scripts/bootstrap_env.py); compose
+# refuses to start if a required value is missing.
+#
+# Data safety: the database volume is declared `external`, so it is never
+# created or removed by compose. `docker compose down -v` cannot delete it;
+# removing it requires an explicit `docker volume rm exampilot_pgdata`.
+# Back up before upgrades: see docs/DEPLOYMENT_STRATEGY.md.
+#
+# Network exposure: PostgreSQL publishes no port. It is reachable only on the
+# internal `db` network. The API is published on 127.0.0.1 only.
+
+name: exampilot
+
+services:
+  db:
+    # PostgreSQL 17 with the pgvector extension available (enabled by a
+    # future migration when embeddings are introduced).
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: exampilot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${EXAMPILOT_DB_SUPERUSER_PASSWORD:?run scripts/bootstrap_env.py to create .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --encoding=UTF8
+      EXAMPILOT_DB_OWNER_PASSWORD: ${EXAMPILOT_DB_OWNER_PASSWORD:?missing in .env}
+      EXAMPILOT_DB_APP_PASSWORD: ${EXAMPILOT_DB_APP_PASSWORD:?missing in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d exampilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    shm_size: 256mb
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    image: exampilot-backend:local
+    command: ["alembic", "-c", "backend/alembic.ini", "upgrade", "head"]
+    environment:
+      EXAMPILOT_ENVIRONMENT: ${EXAMPILOT_ENVIRONMENT:-development}
+      EXAMPILOT_MIGRATION_DATABASE_URL: postgresql+psycopg://exampilot_owner:${EXAMPILOT_DB_OWNER_PASSWORD}@db:5432/exampilot
+      # The CLI (seed-dev) writes with the owner role as well.
+      EXAMPILOT_DATABASE_URL: postgresql+psycopg://exampilot_owner:${EXAMPILOT_DB_OWNER_PASSWORD}@db:5432/exampilot
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [db]
+    restart: "no"
+
+  api:
+    image: exampilot-backend:local
+    restart: unless-stopped
+    environment:
+      EXAMPILOT_ENVIRONMENT: ${EXAMPILOT_ENVIRONMENT:-development}
+      EXAMPILOT_LOG_LEVEL: ${EXAMPILOT_LOG_LEVEL:-INFO}
+      EXAMPILOT_DATABASE_URL: postgresql+psycopg://exampilot_app:${EXAMPILOT_DB_APP_PASSWORD}@db:5432/exampilot
+      EXAMPILOT_CORS_ALLOW_ORIGIN_REGEX: ${EXAMPILOT_CORS_ALLOW_ORIGIN_REGEX:-}
+      EXAMPILOT_AI_PROVIDER: none
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [db, edge]
+    ports:
+      - "127.0.0.1:${EXAMPILOT_API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+volumes:
+  pgdata:
+    external: true
+    name: exampilot_pgdata
+
+networks:
+  db:
+    internal: true
+  edge: {}

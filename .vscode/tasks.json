@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ExamPilot: doctor",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "ExamPilot: setup",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "ExamPilot: start backend",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "uvicorn",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activesBegin": ".",
+          "beginsPattern": "Starting ExamPilot",
+          "endsPattern": "Application startup complete"
+        }
+      }
+    },
+    {
+      "label": "ExamPilot: stop",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/stop.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "ExamPilot: lint",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/lint.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "ExamPilot: test",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "ExamPilot: test (with live API integration)",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Integration",
+      "problemMatcher": []
+    }
+  ]
+}

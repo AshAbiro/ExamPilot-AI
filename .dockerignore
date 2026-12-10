@@ -1,0 +1,27 @@
+# Keep the build context small and free of secrets.
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.localdb
+.vscode
+.idea
+apps
+data
+models
+notebooks
+docs
+tests
+**/tests
+infrastructure/docker/postgres
+scripts
+*.log

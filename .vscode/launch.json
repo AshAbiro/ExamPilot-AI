@@ -1,0 +1,75 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: API (uvicorn, reload)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:create_app",
+        "--factory",
+        "--app-dir",
+        "backend",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000",
+        "--reload",
+        "--reload-dir",
+        "backend/app"
+      ],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        // Signed libpq for psycopg's pure-Python fallback (Windows Smart App Control).
+        "PATH": "${workspaceFolder}/.localdb/pgsql/bin;${env:PATH}",
+        "DISABLE_SQLALCHEMY_CEXT": "1"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Backend: pytest (current file)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q", "${file}"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PATH": "${workspaceFolder}/.localdb/pgsql/bin;${env:PATH}",
+        "DISABLE_SQLALCHEMY_CEXT": "1"
+      },
+      "justMyCode": false
+    },
+    {
+      "name": "Backend: seed development data",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.cli",
+      "args": ["seed-dev"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/backend",
+        "PATH": "${workspaceFolder}/.localdb/pgsql/bin;${env:PATH}",
+        "DISABLE_SQLALCHEMY_CEXT": "1"
+      }
+    },
+    {
+      "name": "Student app (Flutter, default device)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/student_app"
+    },
+    {
+      "name": "Student app (Flutter, custom API URL)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/apps/student_app",
+      "toolArgs": ["--dart-define=API_BASE_URL=http://127.0.0.1:8000"]
+    }
+  ]
+}
