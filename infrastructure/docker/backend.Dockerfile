@@ -9,7 +9,7 @@
 
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 
-FROM ghcr.io/astral-sh/uv:0.11.15 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
 FROM ${PYTHON_IMAGE} AS builder
 COPY --from=uv /uv /usr/local/bin/uv
