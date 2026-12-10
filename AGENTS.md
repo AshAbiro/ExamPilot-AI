@@ -9,7 +9,7 @@ Humans should read [CONTRIBUTING.md](CONTRIBUTING.md) as well.
   Package roots: `backend/app` (import name `app`), `ai_engine`, `data_pipeline`.
 - App: Flutter (stable) in `apps/student_app`; Riverpod 3, GoRouter, Dio.
 - Single Python project: root `pyproject.toml` + `uv.lock`.
-- Current phase: **1.1 complete-ish; do not start Phase 1.2 work unless asked.**
+- Current phase: **1.2 implemented (resource discovery); do not start Phase 1.3 (bulk acquisition) unless asked.** Discovery stays metadata-only; the scheduler and admin API are off by default. See docs/PHASE_1_2_VERIFICATION.md.
   See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Commands (Windows; use `.venv/bin/python` elsewhere)

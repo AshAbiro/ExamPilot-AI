@@ -147,3 +147,7 @@ on `CREATE TABLE`.
 Users and authentication (Phase 1.9), questions and passages, practice
 sessions and attempts, embeddings (`pgvector`, already available in the
 Docker image but not enabled).
+
+## Migration 0002 (Phase 1.2)
+
+New tables: discovery_jobs, discovery_runs, discovery_events, resource_snapshots, resource_classifications, change_events, license_evidence, permission_changes, admin_api_tokens. New columns on sources (category, authority, codes, crawl policy, approved domains, discovery config/state, robots and health counters, permissions) and resource_records (discovery provenance, HTTP validators, fingerprints, codes, nine permission statuses, rights expiry). Enum additions: source category `professional_exam`, record origin `discovery`. All new rights columns default to `unknown`.

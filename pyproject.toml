@@ -15,6 +15,7 @@ dependencies = [
     "structlog>=26.1,<27.0",
     "httpx>=0.29,<0.30",
     "pyyaml>=6.0.4,<7.0",
+    "defusedxml>=0.7.1,<0.8",
 ]
 
 # Optional integration groups. None of these are needed for Phase 1.1 and none
@@ -78,7 +79,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106", "PLR2004", "S311"]
 "tests/**" = ["S101", "S105", "S106"]
-"backend/migrations/**" = ["ERA001", "E501"]  # generated SQL strings
+"backend/migrations/**" = ["ERA001", "E501", "PLR0915"]  # generated SQL, long upgrade()
 "backend/app/api/**" = ["PLR0917"]  # FastAPI query parameters are positional by design
 "scripts/**" = ["T201"]
 "**/__main__.py" = ["T201"]

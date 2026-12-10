@@ -1,7 +1,8 @@
-"""/api/v1/resources — public resource-registry metadata (read-only).
+"""/api/v1/resources: public resource-registry metadata (read-only).
 
-Only discovered / pending_review / approved records are visible. Restricted,
-rejected and archived records return 404 and never appear in listings.
+Only resources a reviewer has approved (which requires verified rights) and
+whose public display is permitted are visible. Everything else, including
+freshly discovered records, returns 404 and never appears in listings.
 """
 
 from __future__ import annotations
@@ -34,8 +35,14 @@ def list_resources(
     category: ResourceCategory | None = None,
     verification_status: ReviewStatus | None = None,
     license_status: LicenseStatus | None = None,
+    q: Annotated[str | None, Query(min_length=2, max_length=100, description="Search text")] = None,
+    subject: SlugQuery = None,
+    organization: Annotated[str | None, Query(min_length=2, max_length=100)] = None,
 ) -> Page[ResourceSummary]:
     filters = ResourceFilters(
+        query=q.strip() if q else None,
+        subject_code=subject,
+        organization=organization.strip() if organization else None,
         exam_slug=exam,
         source_slug=source,
         language=language,

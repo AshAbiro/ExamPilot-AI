@@ -90,4 +90,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(api_router, prefix="/api/v1")
+    if settings.admin_api_enabled:
+        # Not mounted at all unless explicitly enabled: no anonymous surface exists.
+        from app.api.admin.router import router as admin_router  # noqa: PLC0415
+
+        app.include_router(admin_router, prefix="/api/v1")
     return app

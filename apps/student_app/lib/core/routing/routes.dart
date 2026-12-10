@@ -7,6 +7,11 @@ abstract final class AppRoutes {
   static const String progress = '/progress';
   static const String settings = '/settings';
   static const String serverStatus = '/status';
+  static const String resources = '/resources';
+  static const String sources = '/sources';
 
   static String examDetail(String slug) => '$exams/${Uri.encodeComponent(slug)}';
+  static String resourceDetail(String id) => '$resources/${Uri.encodeComponent(id)}';
+  static String sourceDetail(String slug) => '$sources/${Uri.encodeComponent(slug)}';
+  static String sourceResources(String slug) => '$sources/${Uri.encodeComponent(slug)}/resources';
 }

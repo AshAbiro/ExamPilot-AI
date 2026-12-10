@@ -69,3 +69,10 @@ including Flutter builds" ([ROADMAP.md](ROADMAP.md)), so it is not met yet.
   on this machine, or rely on CI.
 - Choice of AI provider and budget (Phase 1.5). Until then the provider
   stays `none`.
+
+## Phase 1.2 (2026-12-11)
+
+Implemented and verified locally; see [PHASE_1_2_VERIFICATION.md](PHASE_1_2_VERIFICATION.md).
+Open items: Flutter widget tests and CI must run on GitHub (blocked locally); GitHub API sources
+need the quota to reset (or an authorised token); no resource is approved yet — approval needs a
+human reviewer with real licence evidence.

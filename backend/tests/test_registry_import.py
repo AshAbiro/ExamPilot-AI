@@ -9,7 +9,14 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.enums import LinkCheckStatus, RecordOrigin, ReviewStatus
+from app.models.enums import (
+    CrawlPolicy,
+    LinkCheckStatus,
+    PermissionStatus,
+    RecordOrigin,
+    ReviewStatus,
+    SourceCategory,
+)
 from app.models.exam import Exam, ExamSection, Subject
 from app.models.resource import ResourceLicense, ResourceRecord, Source
 from app.services.registry_import import (
@@ -19,6 +26,9 @@ from app.services.registry_import import (
     import_sources,
     seed_development_data,
 )
+
+# Phase 1.2 grew the registry from 21 to 120 candidate sources (sources.yaml).
+REGISTERED_SOURCES = 120
 
 
 def _count(session: Session, model: type[object]) -> int:
@@ -31,7 +41,7 @@ def test_seed_counts(db_session: Session) -> None:
         "licenses": 13,
         "subjects": 8,
         "exams": 8,
-        "sources": 21,
+        "sources": REGISTERED_SOURCES,
         "resources": 4,
     }
     assert _count(db_session, ExamSection) == 8
@@ -42,16 +52,29 @@ def test_seed_is_idempotent(db_session: Session) -> None:
     second = seed_development_data(db_session)
     assert second.created == {}
     assert second.updated == {}
-    assert sum(second.unchanged.values()) == 13 + 8 + 8 + 21 + 4
+    assert sum(second.unchanged.values()) == 13 + 8 + 8 + REGISTERED_SOURCES + 4
 
 
 def test_all_imported_sources_start_unapproved(db_session: Session) -> None:
     seed_development_data(db_session)
     sources = db_session.scalars(select(Source)).all()
-    assert len(sources) == 21
+    assert len(sources) == REGISTERED_SOURCES
     assert all(s.review_status is ReviewStatus.DISCOVERED for s in sources)
     assert not any(s.acquisition_allowed for s in sources)
     assert all(s.record_origin is RecordOrigin.DEVELOPMENT_SEED for s in sources)
+    # Importing never switches discovery on or grants any right.
+    assert not any(s.discovery_enabled for s in sources)
+    for source in sources:
+        for column in (
+            "metadata_collection_status",
+            "commercial_use_status",
+            "redistribution_status",
+            "ai_training_status",
+        ):
+            assert getattr(source, column) is PermissionStatus.UNKNOWN, (source.slug, column)
+    commercial = [s for s in sources if s.category is SourceCategory.COMMERCIAL_PLATFORM]
+    assert commercial
+    assert all(s.crawl_policy is CrawlPolicy.NONE and not s.discovery_config for s in commercial)
 
 
 def test_reimport_never_overrides_curated_review_state(db_session: Session) -> None:

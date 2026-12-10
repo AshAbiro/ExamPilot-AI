@@ -27,3 +27,7 @@ exit criteria. Dates are not committed.
 | 1.20 | Pilot launch | Limited pilot with real learners, feedback loop | Pilot success metrics agreed and measured |
 
 Phase 1.2 must not start until Phase 1.1 is accepted.
+
+## Phase 1.2
+
+Phase 1.2 (resource discovery) implemented; Phase 1.3 bulk acquisition not started.

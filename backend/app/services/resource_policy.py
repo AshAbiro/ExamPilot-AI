@@ -20,11 +20,22 @@ from app.core.errors import PolicyViolationError
 from app.models.enums import LicenseCategory, LicenseStatus, PermissionStatus, ReviewStatus
 from app.models.resource import ResourceRecord, VerificationRecord
 
-# Statuses whose *metadata* may be listed by public endpoints. Restricted,
-# rejected and archived records are hidden entirely.
-PUBLIC_VISIBLE_STATUSES: Final = frozenset(
-    {ReviewStatus.DISCOVERED, ReviewStatus.PENDING_REVIEW, ReviewStatus.APPROVED}
+# Phase 1.2 tightening: public endpoints show only resources a reviewer has
+# approved (which already requires verified rights) AND whose public display a
+# reviewer has permitted. Discovered and pending records are internal: they
+# are visible only through the authenticated administrative API.
+PUBLIC_VISIBLE_STATUSES: Final = frozenset({ReviewStatus.APPROVED})
+PUBLIC_DISPLAY_PERMISSIONS: Final = frozenset(
+    {PermissionStatus.ALLOWED, PermissionStatus.CONDITIONAL}
 )
+
+
+def is_publicly_visible(resource: ResourceRecord) -> bool:
+    return (
+        resource.verification_status in PUBLIC_VISIBLE_STATUSES
+        and resource.public_display_status in PUBLIC_DISPLAY_PERMISSIONS
+    )
+
 
 ALLOWED_TRANSITIONS: Final[dict[ReviewStatus, frozenset[ReviewStatus]]] = {
     ReviewStatus.DISCOVERED: frozenset(

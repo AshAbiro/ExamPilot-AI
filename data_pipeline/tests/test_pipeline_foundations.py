@@ -103,11 +103,27 @@ def test_retry_policy_backoff() -> None:
 # ---------------------------------------------------------------- source registry
 def test_bundled_registry_is_valid() -> None:
     registry = load_registry()
-    assert len(registry.sources) == 21
+    assert len(registry.sources) >= 100
     assert all(s.base_url.startswith("https://") for s in registry.sources)
     assert all(s.licensing_notes for s in registry.sources)
     partners = {s.slug for s in registry.sources if s.is_potential_licensing_partner}
-    assert partners == {"british-council-bangladesh", "idp-ielts-bangladesh", "cambridge-english"}
+    assert {"british-council-bangladesh", "idp-ielts-bangladesh", "cambridge-english"} <= partners
+    # Commercial platforms are registered but never crawled.
+    commercial = [s for s in registry.sources if s.category == "commercial_platform"]
+    assert commercial
+    assert all(s.crawl_policy == "none" and s.discovery is None for s in commercial)
+    # Every category of the Phase 1.2 source directory is represented.
+    assert {s.category for s in registry.sources} >= {
+        "english_proficiency",
+        "university_admission",
+        "national_academic",
+        "government_employment",
+        "international_exam",
+        "open_educational_resource",
+        "research_dataset",
+        "current_affairs",
+        "commercial_platform",
+    }
 
 
 def _entry(slug: str, url: str) -> dict[str, object]:
@@ -145,6 +161,29 @@ def test_registry_rejects_duplicates() -> None:
         {"country": "Bangladesh"},
         {"languages": ["english"]},
         {"unexpected": True},
+        {"exam_codes": ["made-up-exam"]},
+        {"subject_codes": ["alchemy"]},
+        {"geographic_relevance": ["Bangladesh"]},
+        {"approved_domains": ["localhost"]},
+        {"crawl_policy": "feeds_and_sitemaps"},  # a crawl policy needs approved domains
+        {
+            "category": "commercial_platform",
+            "crawl_policy": "api_only",
+            "approved_domains": ["example.org"],
+        },
+        {
+            "crawl_policy": "api_only",
+            "approved_domains": ["example.org"],
+            "discovery": {"methods": [{"type": "sitemap", "urls": ["https://example.org/s.xml"]}]},
+        },
+        {
+            "crawl_policy": "feeds_and_sitemaps",
+            "approved_domains": ["example.org"],
+            "discovery": {
+                "methods": [{"type": "sitemap", "urls": ["https://evil.example.net/s.xml"]}]
+            },
+        },
+        {"url_verification": {"status": "reachable"}},  # an observation needs a date
     ],
 )
 def test_registry_entry_validation(mutation: dict[str, object]) -> None:

@@ -21,6 +21,8 @@ from sqlalchemy.orm import Session
 from app.models.enums import (
     AvailabilityStatus,
     ContentLanguage,
+    CrawlPolicy,
+    DiscoveryFrequency,
     ExamCategory,
     LicenseCategory,
     LinkCheckStatus,
@@ -28,6 +30,8 @@ from app.models.enums import (
     PermissionStatus,
     RecordOrigin,
     ResourceCategory,
+    SourceAuthority,
+    SourceCategory,
     SourceType,
 )
 from app.models.exam import Exam, ExamSection, ExamVersion, Subject
@@ -35,6 +39,7 @@ from app.models.resource import ResourceLicense, ResourceRecord, Source
 from app.schemas.exam import SourceReference
 from data_pipeline.acquisition.url_policy import normalize_url
 from data_pipeline.source_registry.loader import DEFAULT_REGISTRY_PATH, load_registry
+from data_pipeline.source_registry.models import SourceEntry
 
 SEED_DIR = Path(__file__).resolve().parents[1] / "seed"
 
@@ -282,33 +287,84 @@ def _import_versions(session: Session, exam: Exam, seeds: list[VersionSeed]) -> 
     return changed
 
 
+# Registry fields that describe *how* a source may be discovered. They are only
+# applied while discovery is disabled, so a re-import can never change the
+# configuration of a source an operator is actively running.
+_DISCOVERY_FIELDS = (
+    "approved_domains",
+    "crawl_policy",
+    "discovery_methods",
+    "discovery_config",
+    "discovery_frequency",
+)
+
+
+def _source_values(entry: SourceEntry) -> dict[str, Any]:
+    methods = entry.discovery.methods if entry.discovery else []
+    return {
+        "name": entry.name,
+        "organization": entry.organization,
+        "base_url": normalize_url(entry.base_url),
+        "source_type": SourceType(entry.source_type),
+        "is_potential_licensing_partner": entry.is_potential_licensing_partner,
+        "country": entry.country,
+        "languages": list(entry.languages),
+        "terms_url": entry.terms_url,
+        "licensing_notes": entry.licensing_notes,
+        "notes": entry.notes,
+        "category": SourceCategory(entry.category),
+        "authority_level": SourceAuthority(entry.authority),
+        "exam_codes": list(entry.exam_codes),
+        "subject_codes": list(entry.subject_codes),
+        "geographic_relevance": list(entry.geographic_relevance),
+        "description": entry.description,
+        "licensing_url": entry.licensing_url,
+        "approved_domains": list(entry.approved_domains),
+        "crawl_policy": CrawlPolicy(entry.crawl_policy),
+        "discovery_methods": [m.type for m in methods],
+        "discovery_config": entry.discovery.model_dump(mode="json") if entry.discovery else {},
+        "discovery_frequency": DiscoveryFrequency(entry.discovery_frequency),
+    }
+
+
 def import_sources(
     session: Session,
     report: ImportReport,
     path: Path = DEFAULT_REGISTRY_PATH,
     link_report: Path | None = None,
 ) -> None:
+    """Create or update sources from the registry.
+
+    Never sets review state, rights, ``acquisition_allowed`` or
+    ``discovery_enabled``: new sources get the safe model defaults and existing
+    sources keep whatever reviewers and operators decided.
+    """
     registry = load_registry(path)
     link_results: dict[str, dict[str, Any]] = {}
     if link_report is not None:
         entries: list[dict[str, Any]] = json.loads(link_report.read_text(encoding="utf-8"))
         link_results = {str(e["slug"]): e for e in entries}
     for entry in registry.sources:
-        values: dict[str, Any] = entry.model_dump()
-        values["source_type"] = SourceType(entry.source_type)
-        values["base_url"] = normalize_url(entry.base_url)
+        values = _source_values(entry)
         values["record_origin"] = RecordOrigin.DEVELOPMENT_SEED
         if entry.slug in link_results:
             result = link_results[entry.slug]
             values["link_check_status"] = LinkCheckStatus(result["status"])
             values["link_last_checked_at"] = datetime.fromisoformat(result["checked_at"])
+            final_url = result.get("final_url")
+            if isinstance(final_url, str) and final_url.startswith("https://"):
+                values["canonical_url"] = normalize_url(final_url)[:500]
         source = session.scalars(select(Source).where(Source.slug == entry.slug)).one_or_none()
         if source is None:
-            # New sources always start discovered with acquisition disabled (model defaults).
-            session.add(Source(**values))
+            # New sources start discovered, unapproved, with unknown rights and
+            # discovery disabled (model defaults).
+            session.add(Source(slug=entry.slug, **values))
             report.count("sources", "created")
-        else:
-            report.count("sources", "updated" if _apply(source, values) else "unchanged")
+            continue
+        if source.discovery_enabled:
+            for name in _DISCOVERY_FIELDS:
+                values.pop(name)
+        report.count("sources", "updated" if _apply(source, values) else "unchanged")
     session.flush()
 
 

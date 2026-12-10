@@ -102,6 +102,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -Integration    # pyte
 Latest local results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Documentation
+- Phase 1.2 (resource discovery): [implementation](docs/PHASE_1_2_IMPLEMENTATION.md), [verification](docs/PHASE_1_2_VERIFICATION.md), [source directory](docs/SOURCE_DIRECTORY.md), [security](docs/RESOURCE_SECURITY.md), [API](docs/RESOURCE_API_REFERENCE.md).
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and

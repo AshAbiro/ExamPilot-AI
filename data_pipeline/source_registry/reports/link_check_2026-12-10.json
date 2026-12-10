@@ -1,0 +1,1082 @@
+[
+  {
+    "slug": "ielts-official",
+    "url": "https://ielts.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ielts.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:03:40.322852+00:00"
+  },
+  {
+    "slug": "takeielts-british-council",
+    "url": "https://takeielts.britishcouncil.org/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://takeielts.britishcouncil.org/",
+    "detail": "ReadTimeout",
+    "checked_at": "2026-12-10T18:04:25.528373+00:00"
+  },
+  {
+    "slug": "british-council-bangladesh",
+    "url": "https://www.britishcouncil.org.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://www.britishcouncil.org.bd/",
+    "detail": "ReadTimeout",
+    "checked_at": "2026-12-10T18:05:08.150089+00:00"
+  },
+  {
+    "slug": "idp-ielts-bangladesh",
+    "url": "https://ielts.idp.com/bangladesh",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ielts.idp.com/bangladesh",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:11.259616+00:00"
+  },
+  {
+    "slug": "cambridge-english",
+    "url": "https://www.cambridgeenglish.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.cambridgeenglish.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:14.008551+00:00"
+  },
+  {
+    "slug": "ets",
+    "url": "https://www.ets.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.ets.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:16.898827+00:00"
+  },
+  {
+    "slug": "pearson-pte",
+    "url": "https://www.pearsonpte.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.pearsonpte.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:19.698488+00:00"
+  },
+  {
+    "slug": "duolingo-english-test",
+    "url": "https://englishtest.duolingo.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://englishtest.duolingo.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:23.379994+00:00"
+  },
+  {
+    "slug": "oet",
+    "url": "https://oet.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://oet.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:26.574363+00:00"
+  },
+  {
+    "slug": "bracu",
+    "url": "https://www.bracu.ac.bd/",
+    "status": "reachable",
+    "http_status": 206,
+    "final_url": "https://www.bracu.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:28.950430+00:00"
+  },
+  {
+    "slug": "bracu-admissions-sample-questions",
+    "url": "https://www.bracu.ac.bd/admissions/sample-questions",
+    "status": "reachable",
+    "http_status": 206,
+    "final_url": "https://www.bracu.ac.bd/admissions/sample-questions",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:31.073257+00:00"
+  },
+  {
+    "slug": "nsu-admissions",
+    "url": "https://admissions.northsouth.edu/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": null,
+    "detail": "disallowed by robots.txt",
+    "checked_at": "2026-12-10T18:05:33.140260+00:00"
+  },
+  {
+    "slug": "aiub",
+    "url": "https://www.aiub.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.aiub.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:35.287840+00:00"
+  },
+  {
+    "slug": "iub",
+    "url": "https://iub.edu.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://iub.edu.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:05:50.311290+00:00"
+  },
+  {
+    "slug": "ewu",
+    "url": "https://www.ewubd.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.ewubd.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:05:56.293477+00:00"
+  },
+  {
+    "slug": "uiu",
+    "url": "https://www.uiu.ac.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.uiu.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:01.055429+00:00"
+  },
+  {
+    "slug": "aust",
+    "url": "https://www.aust.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.aust.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:04.348460+00:00"
+  },
+  {
+    "slug": "ulab",
+    "url": "https://ulab.edu.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ulab.edu.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:06.815474+00:00"
+  },
+  {
+    "slug": "diu",
+    "url": "https://daffodilvarsity.edu.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://daffodilvarsity.edu.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:09.308550+00:00"
+  },
+  {
+    "slug": "uap",
+    "url": "https://www.uap-bd.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.uap-bd.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:12.681405+00:00"
+  },
+  {
+    "slug": "green-university",
+    "url": "https://green.edu.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://green.edu.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:15.369266+00:00"
+  },
+  {
+    "slug": "du-admission",
+    "url": "https://admission.eis.du.ac.bd/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://admission.eis.du.ac.bd/bn/408b7c8ad06e4d9954fa2d948a01f508",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:18.035485+00:00"
+  },
+  {
+    "slug": "buet",
+    "url": "https://www.buet.ac.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://www.buet.ac.bd/",
+    "detail": "RemoteProtocolError",
+    "checked_at": "2026-12-10T18:06:20.589764+00:00"
+  },
+  {
+    "slug": "jahangirnagar-university",
+    "url": "https://juniv.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://juniv.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:24.396224+00:00"
+  },
+  {
+    "slug": "jagannath-university",
+    "url": "https://jnu.ac.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://jnu.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:26.765097+00:00"
+  },
+  {
+    "slug": "mist-admission",
+    "url": "https://admission.mist.ac.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://admission.mist.ac.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:06:29.225504+00:00"
+  },
+  {
+    "slug": "iut-admission",
+    "url": "https://admission.iutoic-dhaka.edu/",
+    "status": "unreachable",
+    "http_status": 503,
+    "final_url": "https://admission.iutoic-dhaka.edu/",
+    "detail": "HTTP error status",
+    "checked_at": "2026-12-10T18:06:31.451117+00:00"
+  },
+  {
+    "slug": "gst-admission",
+    "url": "https://gstadmission.ac.bd/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": null,
+    "detail": "disallowed by robots.txt",
+    "checked_at": "2026-12-10T18:06:33.641044+00:00"
+  },
+  {
+    "slug": "bup",
+    "url": "https://bup.edu.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bup.edu.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:36.423212+00:00"
+  },
+  {
+    "slug": "national-university",
+    "url": "https://www.nu.ac.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.nu.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:38.753923+00:00"
+  },
+  {
+    "slug": "southeast-university",
+    "url": "https://seu.edu.bd/",
+    "status": "unreachable",
+    "http_status": 403,
+    "final_url": "https://seu.edu.bd/",
+    "detail": "HTTP error status",
+    "checked_at": "2026-12-10T18:06:41.295203+00:00"
+  },
+  {
+    "slug": "bangladesh-maritime-university",
+    "url": "https://bmu.ac.bd/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.bmu.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:43.830341+00:00"
+  },
+  {
+    "slug": "butex",
+    "url": "https://butex.edu.bd/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.butex.edu.bd/homepage/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:49.114294+00:00"
+  },
+  {
+    "slug": "duet",
+    "url": "https://www.duet.ac.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.duet.ac.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:51.523626+00:00"
+  },
+  {
+    "slug": "dgme",
+    "url": "https://dgme.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://dgme.gov.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:06:54.534538+00:00"
+  },
+  {
+    "slug": "afmc",
+    "url": "https://afmc.edu.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://afmc.edu.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:06:57.847842+00:00"
+  },
+  {
+    "slug": "nctb",
+    "url": "https://nctb.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://nctb.gov.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:06:59.928473+00:00"
+  },
+  {
+    "slug": "dhaka-education-board",
+    "url": "https://dhakaeducationboard.gov.bd/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://dhakaeducationboard.gov.bd/_challenge-engine?goto=%2Fsite%2F",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:03.200100+00:00"
+  },
+  {
+    "slug": "education-board-results",
+    "url": "https://educationboard.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://educationboard.gov.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:07:09.354176+00:00"
+  },
+  {
+    "slug": "dshe",
+    "url": "https://dshe.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://dshe.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:11.514510+00:00"
+  },
+  {
+    "slug": "teachers-portal",
+    "url": "https://teachers.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://teachers.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:13.645683+00:00"
+  },
+  {
+    "slug": "bmeb",
+    "url": "https://bmeb.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bmeb.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:15.981288+00:00"
+  },
+  {
+    "slug": "bteb",
+    "url": "https://bteb.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bteb.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:18.091164+00:00"
+  },
+  {
+    "slug": "bpsc",
+    "url": "https://bpsc.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bpsc.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:23.796195+00:00"
+  },
+  {
+    "slug": "bangladesh-bank",
+    "url": "https://www.bb.org.bd/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.bb.org.bd/en/index.php",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:26.438018+00:00"
+  },
+  {
+    "slug": "bangladesh-bank-erecruitment",
+    "url": "https://erecruitment.bb.org.bd/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": null,
+    "detail": "disallowed by robots.txt",
+    "checked_at": "2026-12-10T18:07:28.564942+00:00"
+  },
+  {
+    "slug": "ntrca",
+    "url": "https://ntrca.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://ntrca.gov.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:07:30.763643+00:00"
+  },
+  {
+    "slug": "dpe",
+    "url": "https://www.dpe.gov.bd/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": "https://www.dpe.gov.bd/",
+    "detail": "dns_failure",
+    "checked_at": "2026-12-10T18:07:32.779475+00:00"
+  },
+  {
+    "slug": "bjsc",
+    "url": "https://bjsc.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://bjsc.gov.bd/",
+    "detail": "RemoteProtocolError",
+    "checked_at": "2026-12-10T18:07:34.965706+00:00"
+  },
+  {
+    "slug": "teletalk-alljobs",
+    "url": "https://alljobs.teletalk.com.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://alljobs.teletalk.com.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:37.036486+00:00"
+  },
+  {
+    "slug": "college-board-sat",
+    "url": "https://satsuite.collegeboard.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://satsuite.collegeboard.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:40.546729+00:00"
+  },
+  {
+    "slug": "college-board-bluebook",
+    "url": "https://bluebook.collegeboard.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bluebook.collegeboard.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:44.091803+00:00"
+  },
+  {
+    "slug": "ap-students",
+    "url": "https://apstudents.collegeboard.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://apstudents.collegeboard.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:47.034757+00:00"
+  },
+  {
+    "slug": "khan-academy",
+    "url": "https://www.khanacademy.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.khanacademy.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:49.432333+00:00"
+  },
+  {
+    "slug": "mba-com",
+    "url": "https://www.mba.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.mba.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:52.391694+00:00"
+  },
+  {
+    "slug": "act",
+    "url": "https://www.act.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.act.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:07:55.480006+00:00"
+  },
+  {
+    "slug": "ged",
+    "url": "https://ged.com/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://ged.com/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:07:58.312684+00:00"
+  },
+  {
+    "slug": "cambridge-international",
+    "url": "https://www.cambridgeinternational.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.cambridgeinternational.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:00.922383+00:00"
+  },
+  {
+    "slug": "pearson-qualifications",
+    "url": "https://qualifications.pearson.com/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://qualifications.pearson.com/en/home.html",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:03.944676+00:00"
+  },
+  {
+    "slug": "icab",
+    "url": "https://www.icab.org.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.icab.org.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:06.062211+00:00"
+  },
+  {
+    "slug": "acca",
+    "url": "https://www.accaglobal.com/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.accaglobal.com/gb/en.html",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:10.665984+00:00"
+  },
+  {
+    "slug": "icmab",
+    "url": "https://www.icmab.org.bd/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": "https://www.icmab.org.bd/",
+    "detail": "dns_failure",
+    "checked_at": "2026-12-10T18:08:12.698393+00:00"
+  },
+  {
+    "slug": "cfa-institute",
+    "url": "https://www.cfainstitute.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.cfainstitute.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:15.194547+00:00"
+  },
+  {
+    "slug": "pmi",
+    "url": "https://www.pmi.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.pmi.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:18.285371+00:00"
+  },
+  {
+    "slug": "aws-certification",
+    "url": "https://aws.amazon.com/certification/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://aws.amazon.com/certification/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:20.898712+00:00"
+  },
+  {
+    "slug": "microsoft-credentials",
+    "url": "https://learn.microsoft.com/credentials/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://learn.microsoft.com/en-us/credentials/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:23.610357+00:00"
+  },
+  {
+    "slug": "cisco-certifications",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/index.html",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.cisco.com/site/us/en/learn/training-certifications/index.html",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:26.519489+00:00"
+  },
+  {
+    "slug": "jlpt",
+    "url": "https://www.jlpt.jp/e/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.jlpt.jp/maintenance.html",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:30.000360+00:00"
+  },
+  {
+    "slug": "topik",
+    "url": "https://www.topik.go.kr/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.topik.go.kr/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:08:32.967299+00:00"
+  },
+  {
+    "slug": "eps-topik",
+    "url": "https://www.eps.go.kr/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://www.eps.go.kr/",
+    "detail": "ReadTimeout",
+    "checked_at": "2026-12-10T18:08:56.309971+00:00"
+  },
+  {
+    "slug": "project-gutenberg",
+    "url": "https://www.gutenberg.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.gutenberg.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:01.655260+00:00"
+  },
+  {
+    "slug": "voa-learning-english",
+    "url": "https://learningenglish.voanews.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://learningenglish.voanews.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:04.309840+00:00"
+  },
+  {
+    "slug": "simple-wikipedia",
+    "url": "https://simple.wikipedia.org/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://simple.wikipedia.org/wiki/Main_Page",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:06.746992+00:00"
+  },
+  {
+    "slug": "world-bank-open-data",
+    "url": "https://data.worldbank.org/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": null,
+    "detail": "disallowed by robots.txt",
+    "checked_at": "2026-12-10T18:09:09.026235+00:00"
+  },
+  {
+    "slug": "our-world-in-data",
+    "url": "https://ourworldindata.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ourworldindata.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:11.992890+00:00"
+  },
+  {
+    "slug": "openstax",
+    "url": "https://openstax.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://openstax.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:15.342431+00:00"
+  },
+  {
+    "slug": "princeton-wordnet",
+    "url": "https://wordnet.princeton.edu/",
+    "status": "reachable",
+    "http_status": 206,
+    "final_url": "https://wordnet.princeton.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:19.096230+00:00"
+  },
+  {
+    "slug": "tatoeba",
+    "url": "https://tatoeba.org/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://tatoeba.org/en/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:25.436204+00:00"
+  },
+  {
+    "slug": "wikimedia-commons",
+    "url": "https://commons.wikimedia.org/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://commons.wikimedia.org/wiki/Main_Page",
+    "detail": null,
+    "checked_at": "2026-12-10T18:09:28.159383+00:00"
+  },
+  {
+    "slug": "openverse",
+    "url": "https://openverse.org/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://openverse.org/",
+    "detail": "ReadTimeout",
+    "checked_at": "2026-12-10T18:09:52.734048+00:00"
+  },
+  {
+    "slug": "oer-commons",
+    "url": "https://www.oercommons.org/",
+    "status": "blocked_by_policy",
+    "http_status": null,
+    "final_url": null,
+    "detail": "disallowed by robots.txt",
+    "checked_at": "2026-12-10T18:09:58.198370+00:00"
+  },
+  {
+    "slug": "open-textbook-library",
+    "url": "https://open.umn.edu/opentextbooks/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://open.umn.edu/opentextbooks/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:03.505445+00:00"
+  },
+  {
+    "slug": "mit-ocw",
+    "url": "https://ocw.mit.edu/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ocw.mit.edu/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:06.085569+00:00"
+  },
+  {
+    "slug": "huggingface-datasets",
+    "url": "https://huggingface.co/datasets",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://huggingface.co/datasets",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:08.919119+00:00"
+  },
+  {
+    "slug": "kaggle-datasets",
+    "url": "https://www.kaggle.com/datasets",
+    "status": "unreachable",
+    "http_status": 404,
+    "final_url": "https://www.kaggle.com/datasets",
+    "detail": "HTTP error status",
+    "checked_at": "2026-12-10T18:10:12.246346+00:00"
+  },
+  {
+    "slug": "openslr",
+    "url": "https://www.openslr.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.openslr.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:15.410350+00:00"
+  },
+  {
+    "slug": "openslr-101",
+    "url": "https://www.openslr.org/101/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.openslr.org/101/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:17.628291+00:00"
+  },
+  {
+    "slug": "openslr-12",
+    "url": "https://www.openslr.org/12/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.openslr.org/12/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:19.857656+00:00"
+  },
+  {
+    "slug": "openslr-60",
+    "url": "https://www.openslr.org/60/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.openslr.org/60/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:22.085553+00:00"
+  },
+  {
+    "slug": "common-voice",
+    "url": "https://commonvoice.mozilla.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://commonvoice.mozilla.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:24.918358+00:00"
+  },
+  {
+    "slug": "benqa",
+    "url": "https://github.com/sheikhshafayat/BEnQA",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://github.com/sheikhshafayat/BEnQA",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:28.081665+00:00"
+  },
+  {
+    "slug": "banglabert",
+    "url": "https://github.com/csebuetnlp/banglabert",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://github.com/csebuetnlp/banglabert",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:30.803508+00:00"
+  },
+  {
+    "slug": "banglarqa",
+    "url": "https://github.com/sartajekram419/BanglaRQA",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://github.com/sartajekram419/BanglaRQA",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:33.670363+00:00"
+  },
+  {
+    "slug": "grade-school-math",
+    "url": "https://github.com/openai/grade-school-math",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://github.com/openai/grade-school-math",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:36.363511+00:00"
+  },
+  {
+    "slug": "hendrycks-math",
+    "url": "https://github.com/hendrycks/math",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://github.com/hendrycks/math",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:38.952453+00:00"
+  },
+  {
+    "slug": "nctb-qa-huggingface",
+    "url": "https://huggingface.co/datasets/eyasir2047/NCTB-QA",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://huggingface.co/datasets/eyasir2047/NCTB-QA",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:41.499858+00:00"
+  },
+  {
+    "slug": "bangla-corpus",
+    "url": "https://corpus.bangla.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://corpus.bangla.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:43.642320+00:00"
+  },
+  {
+    "slug": "squad",
+    "url": "https://rajpurkar.github.io/SQuAD-explorer/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://rajpurkar.github.io/SQuAD-explorer/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:46.410574+00:00"
+  },
+  {
+    "slug": "efcamdat",
+    "url": "https://ef-lab.mml.cam.ac.uk/EFCAMDAT.html",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://ef-lab.mml.cam.ac.uk/EFCAMDAT.html",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:51.083794+00:00"
+  },
+  {
+    "slug": "bbs",
+    "url": "https://bbs.gov.bd/",
+    "status": "unreachable",
+    "http_status": null,
+    "final_url": "https://bbs.gov.bd/",
+    "detail": "ConnectError",
+    "checked_at": "2026-12-10T18:10:53.203477+00:00"
+  },
+  {
+    "slug": "data-gov-bd",
+    "url": "https://data.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://data.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:55.584667+00:00"
+  },
+  {
+    "slug": "ministry-of-finance",
+    "url": "https://mof.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://mof.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:10:57.732582+00:00"
+  },
+  {
+    "slug": "bdlaws",
+    "url": "https://bdlaws.minlaw.gov.bd/",
+    "status": "reachable",
+    "http_status": 206,
+    "final_url": "https://bdlaws.minlaw.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:00.215270+00:00"
+  },
+  {
+    "slug": "bangladesh-national-portal",
+    "url": "https://bangladesh.gov.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://bangladesh.gov.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:02.417935+00:00"
+  },
+  {
+    "slug": "banglapedia",
+    "url": "https://en.banglapedia.org/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://en.banglapedia.org/index.php?title=Main_Page",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:05.083589+00:00"
+  },
+  {
+    "slug": "bss-news",
+    "url": "https://www.bssnews.net/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.bssnews.net/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:07.477041+00:00"
+  },
+  {
+    "slug": "united-nations",
+    "url": "https://www.un.org/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.un.org/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:10.518321+00:00"
+  },
+  {
+    "slug": "world-bank",
+    "url": "https://www.worldbank.org/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://www.worldbank.org/ext/en/home",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:14.182069+00:00"
+  },
+  {
+    "slug": "imf",
+    "url": "https://www.imf.org/",
+    "status": "unreachable",
+    "http_status": 404,
+    "final_url": "https://www.imf.org/",
+    "detail": "HTTP error status",
+    "checked_at": "2026-12-10T18:11:17.557445+00:00"
+  },
+  {
+    "slug": "who",
+    "url": "https://www.who.int/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.who.int/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:20.016852+00:00"
+  },
+  {
+    "slug": "ten-minute-school",
+    "url": "https://10minuteschool.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://10minuteschool.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:22.337370+00:00"
+  },
+  {
+    "slug": "shikho",
+    "url": "https://shikho.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://shikho.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:24.997505+00:00"
+  },
+  {
+    "slug": "udvash-unmesh",
+    "url": "https://udvash-unmesh.com/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://udvash-unmesh.com/HomePage",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:27.759717+00:00"
+  },
+  {
+    "slug": "satt-academy",
+    "url": "https://www.sattacademy.com/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://sattacademy.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:31.850342+00:00"
+  },
+  {
+    "slug": "live-mcq",
+    "url": "https://livemcq.com/",
+    "status": "redirected",
+    "http_status": 200,
+    "final_url": "https://web.livemcq.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:34.641056+00:00"
+  },
+  {
+    "slug": "apars-classroom",
+    "url": "https://www.apars.shop/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.apars.shop/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:37.502883+00:00"
+  },
+  {
+    "slug": "mentors",
+    "url": "https://mentors.com.bd/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://mentors.com.bd/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:39.850104+00:00"
+  },
+  {
+    "slug": "rokomari",
+    "url": "https://www.rokomari.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.rokomari.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:42.303660+00:00"
+  },
+  {
+    "slug": "save-my-exams",
+    "url": "https://www.savemyexams.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.savemyexams.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:45.471361+00:00"
+  },
+  {
+    "slug": "physics-and-maths-tutor",
+    "url": "https://www.physicsandmathstutor.com/",
+    "status": "reachable",
+    "http_status": 200,
+    "final_url": "https://www.physicsandmathstutor.com/",
+    "detail": null,
+    "checked_at": "2026-12-10T18:11:47.687152+00:00"
+  }
+]

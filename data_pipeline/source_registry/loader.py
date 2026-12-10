@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from data_pipeline.acquisition.url_policy import normalize_url
 from data_pipeline.source_registry.models import SourceRegistry
+from data_pipeline.taxonomy import exam_codes, subject_codes
 
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("sources.yaml")
 
@@ -32,6 +33,18 @@ def parse_registry(raw: object) -> SourceRegistry:
     problems += [f"duplicate slug: {slug}" for slug, n in slug_counts.items() if n > 1]
     url_counts = Counter(normalize_url(s.base_url) for s in registry.sources)
     problems += [f"duplicate base_url: {url}" for url, n in url_counts.items() if n > 1]
+    known_exams, known_subjects = exam_codes(), subject_codes()
+    for source in registry.sources:
+        problems += [
+            f"{source.slug}: unknown exam code {code!r} (see data_pipeline/taxonomy/exams.yaml)"
+            for code in source.exam_codes
+            if code not in known_exams
+        ]
+        problems += [
+            f"{source.slug}: unknown subject code {code!r}"
+            for code in source.subject_codes
+            if code not in known_subjects
+        ]
     if problems:
         raise RegistryValidationError(problems)
     return registry

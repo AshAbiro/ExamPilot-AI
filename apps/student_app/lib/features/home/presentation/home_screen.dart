@@ -30,6 +30,16 @@ class HomeScreen extends StatelessWidget {
                 icon: const Icon(Icons.school_outlined),
                 label: Text(l10n.homeBrowseExams),
               ),
+              OutlinedButton.icon(
+                onPressed: () => context.push(AppRoutes.resources),
+                icon: const Icon(Icons.library_books_outlined),
+                label: Text(l10n.homeBrowseResources),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => context.push(AppRoutes.sources),
+                icon: const Icon(Icons.account_balance_outlined),
+                label: Text(l10n.homeBrowseSources),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
