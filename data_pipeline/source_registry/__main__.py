@@ -40,10 +40,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.command == "validate":
-        types = Counter(s.source_type for s in registry.sources)
-        print(f"OK: {len(registry.sources)} sources")
-        for source_type, count in sorted(types.items()):
-            print(f"  {source_type}: {count}")
+        categories = Counter(s.category for s in registry.sources)
+        configured = [s for s in registry.sources if s.crawl_policy != "none"]
+        print(f"OK: {len(registry.sources)} sources (schema_version {registry.schema_version})")
+        for category, count in sorted(categories.items()):
+            print(f"  {category}: {count}")
+        print(f"  with a discovery configuration: {len(configured)} (none is enabled by import)")
         return 0
 
     policy = AcquisitionPolicy()

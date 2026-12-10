@@ -1,7 +1,8 @@
 """Public API schemas for resource records.
 
-Deliberately excluded from public output: ``permission_evidence`` and
-``review_notes`` (internal reviewer material). Resource *content* is never
+Deliberately excluded from public output: ``permission_evidence``,
+``review_notes`` (internal reviewer material) and every discovery detail
+(HTTP metadata, fingerprints, runs, classification evidence). Resource *content* is never
 stored in these records, so it cannot be exposed.
 """
 
@@ -21,6 +22,7 @@ from app.models.enums import (
     RecordOrigin,
     ResourceCategory,
     ReviewStatus,
+    SourceCategory,
     SourceType,
 )
 
@@ -30,7 +32,9 @@ class SourceBrief(BaseModel):
 
     slug: str
     name: str
+    organization: str
     source_type: SourceType
+    category: SourceCategory
 
 
 class LicenseBrief(BaseModel):
@@ -44,10 +48,13 @@ class LicenseBrief(BaseModel):
 class ResourceSummary(BaseModel):
     id: uuid.UUID
     title: str
+    description: str | None
     source: SourceBrief
     source_url: str
     resource_category: ResourceCategory
     exam_slug: str | None
+    exam_codes: list[str]
+    subject_codes: list[str]
     language: ContentLanguage
     publication_date: date | None
     retrieval_date: date | None

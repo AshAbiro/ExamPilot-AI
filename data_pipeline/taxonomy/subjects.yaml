@@ -1,0 +1,27 @@
+# ExamPilot AI — subject taxonomy and classification keywords (schema_version 1).
+#
+# Keywords are matched case-insensitively on word boundaries. Bangla keywords
+# are matched as substrings (Bangla words take suffixes, e.g. গণিতের).
+
+schema_version: 1
+
+subjects:
+  - {code: english, name: English, name_bn: ইংরেজি, keywords: [english, ইংরেজি]}
+  - {code: bangla, name: Bangla, name_bn: বাংলা, keywords: [bangla, bengali, বাংলা ভাষা, বাংলা সাহিত্য, বাংলা ব্যাকরণ]}
+  - {code: mathematics, name: Mathematics, name_bn: গণিত, keywords: [mathematics, maths, math, algebra, geometry, calculus, arithmetic, গণিত]}
+  - {code: physics, name: Physics, name_bn: পদার্থবিজ্ঞান, keywords: [physics, পদার্থবিজ্ঞান, পদার্থবিদ্যা]}
+  - {code: chemistry, name: Chemistry, name_bn: রসায়ন, keywords: [chemistry, রসায়ন]}
+  - {code: biology, name: Biology, name_bn: জীববিজ্ঞান, keywords: [biology, জীববিজ্ঞান]}
+  - {code: ict, name: ICT, name_bn: তথ্য ও যোগাযোগ প্রযুক্তি, keywords: [ict, information and communication technology, তথ্য ও যোগাযোগ প্রযুক্তি]}
+  - {code: computer-science, name: Computer science, name_bn: কম্পিউটার বিজ্ঞান, keywords: [computer science, programming, algorithms, কম্পিউটার বিজ্ঞান]}
+  - {code: general-knowledge, name: General knowledge, name_bn: সাধারণ জ্ঞান, keywords: [general knowledge, current affairs, সাধারণ জ্ঞান, সাম্প্রতিক]}
+  - {code: accounting, name: Accounting, name_bn: হিসাববিজ্ঞান, keywords: [accounting, bookkeeping, হিসাববিজ্ঞান]}
+  - {code: economics, name: Economics, name_bn: অর্থনীতি, keywords: [economics, economy, gdp, inflation, অর্থনীতি]}
+  - {code: analytical-reasoning, name: Analytical reasoning, name_bn: বিশ্লেষণী যুক্তি, keywords: [analytical reasoning, logical reasoning, reasoning ability, বিশ্লেষণী যুক্তি]}
+  - {code: vocabulary, name: Vocabulary, name_bn: শব্দভান্ডার, keywords: [vocabulary, word list, wordnet, glossary, শব্দভান্ডার]}
+  - {code: grammar, name: Grammar, name_bn: ব্যাকরণ, keywords: [grammar, ব্যাকরণ]}
+  - {code: reading, name: Reading, name_bn: পঠন, keywords: [reading comprehension, reading passage, question answering]}
+  - {code: listening, name: Listening, name_bn: শ্রবণ, keywords: [listening, audio transcript]}
+  - {code: speaking, name: Speaking, name_bn: কথন, keywords: [speaking, speech corpus, pronunciation]}
+  - {code: writing, name: Writing, name_bn: লিখন, keywords: [writing task, essay writing, learner essays]}
+  - {code: other, name: Other subjects, name_bn: অন্যান্য, keywords: []}

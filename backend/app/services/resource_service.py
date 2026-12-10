@@ -11,7 +11,11 @@ from app.models.resource import ResourceRecord
 from app.repositories.resource_repository import ResourceFilters, ResourceRepository
 from app.schemas.common import Page, PageParams
 from app.schemas.resource import LicenseBrief, ResourceDetail, ResourceSummary, SourceBrief
-from app.services.resource_policy import PUBLIC_VISIBLE_STATUSES, is_public_question_bank_eligible
+from app.services.resource_policy import (
+    PUBLIC_DISPLAY_PERMISSIONS,
+    PUBLIC_VISIBLE_STATUSES,
+    is_public_question_bank_eligible,
+)
 
 
 class ResourceService:
@@ -26,12 +30,18 @@ class ResourceService:
             # Hidden statuses are indistinguishable from "no results".
             return Page[ResourceSummary].build([], 0, params)
         rows, total = self._repo.list(
-            filters, visible=PUBLIC_VISIBLE_STATUSES, offset=params.offset, limit=params.page_size
+            filters,
+            visible=PUBLIC_VISIBLE_STATUSES,
+            display=PUBLIC_DISPLAY_PERMISSIONS,
+            offset=params.offset,
+            limit=params.page_size,
         )
         return Page[ResourceSummary].build([_to_summary(r) for r in rows], total, params)
 
     def get_public(self, resource_id: uuid.UUID) -> ResourceDetail:
-        record = self._repo.get(resource_id, visible=PUBLIC_VISIBLE_STATUSES)
+        record = self._repo.get(
+            resource_id, visible=PUBLIC_VISIBLE_STATUSES, display=PUBLIC_DISPLAY_PERMISSIONS
+        )
         if record is None:
             raise NotFoundError("Resource was not found.")
         summary = _to_summary(record)
@@ -52,10 +62,13 @@ def _to_summary(record: ResourceRecord) -> ResourceSummary:
     return ResourceSummary(
         id=record.id,
         title=record.title,
+        description=record.description,
         source=SourceBrief.model_validate(record.source),
         source_url=record.source_url,
         resource_category=record.resource_category,
         exam_slug=record.exam.slug if record.exam else None,
+        exam_codes=list(record.exam_codes),
+        subject_codes=list(record.subject_codes),
         language=record.language,
         publication_date=record.publication_date,
         retrieval_date=record.retrieval_date,

@@ -87,6 +87,20 @@ class Settings(BaseSettings):
     ai_request_timeout_seconds: float = Field(default=30.0, gt=0, le=600)
     ai_max_retries: int = Field(default=2, ge=0, le=10)
 
+    # ---- Phase 1.2: administration and discovery --------------------------------
+    # Administrative endpoints are not mounted at all unless explicitly enabled.
+    admin_api_enabled: bool = False
+    # Accept administrative requests only from loopback clients (defence in depth;
+    # disable only behind a trusted reverse proxy that authenticates operators).
+    admin_api_local_only: bool = True
+    # Scheduled discovery stays off until explicitly configured and started.
+    scheduler_enabled: bool = False
+    scheduler_max_concurrent_jobs: int = Field(default=1, ge=1, le=4)
+    scheduler_poll_seconds: int = Field(default=60, ge=5, le=3600)
+    scheduler_stale_after_minutes: int = Field(default=30, ge=5, le=1440)
+    # Optional page describing the bot, added to its User-Agent.
+    discovery_contact_url: str | None = Field(default=None, pattern=r"^https://", max_length=200)
+
     @field_validator("cors_allow_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -115,6 +129,11 @@ class Settings(BaseSettings):
             problems.append("the mock AI provider is for automated tests only")
         if self.log_level == "DEBUG":
             problems.append("DEBUG logging is not allowed in production")
+        if self.admin_api_enabled and not self.admin_api_local_only:
+            problems.append(
+                "the admin API may only be enabled in production in local-only mode "
+                "until production user authentication exists"
+            )
         if problems:
             raise ValueError("unsafe production configuration: " + "; ".join(problems))
         return self

@@ -127,3 +127,7 @@ lib/
 
 Container image for the API, a one-shot migration job, managed PostgreSQL.
 See [DEPLOYMENT_STRATEGY.md](DEPLOYMENT_STRATEGY.md).
+
+## Phase 1.2 additions
+
+Discovery layers and data flow: see [RESOURCE_DISCOVERY_ARCHITECTURE.md](RESOURCE_DISCOVERY_ARCHITECTURE.md).

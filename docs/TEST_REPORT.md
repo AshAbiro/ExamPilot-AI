@@ -90,3 +90,7 @@ powershell -File scripts/test.ps1 -Integration
 # with Flutter installed and allowed to run:
 powershell -File scripts/test.ps1 -Flutter
 ```
+
+## Phase 1.2 (2026-12-11)
+
+See [RESOURCE_DISCOVERY_TEST_REPORT.md](RESOURCE_DISCOVERY_TEST_REPORT.md).

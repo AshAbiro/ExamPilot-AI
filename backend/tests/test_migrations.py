@@ -55,3 +55,48 @@ def test_downgrade_and_upgrade_round_trip(engine: Engine, alembic_config: Config
     with engine.connect() as connection:
         version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
     assert version == migration_head()
+
+
+def test_0002_preserves_existing_rows(engine: Engine, alembic_config: Config) -> None:
+    """Upgrading a Phase 1.1 database keeps every row and adds deny-by-default columns."""
+    command.downgrade(alembic_config, "0001")
+    try:
+        with engine.begin() as connection:
+            source_id = connection.execute(
+                text(
+                    "INSERT INTO sources (slug, name, organization, base_url, source_type,"
+                    " record_origin, review_status) VALUES ('legacy-source', 'Legacy',"
+                    " 'Legacy Org', 'https://legacy.example.org', 'other', 'imported',"
+                    " 'approved') RETURNING id"
+                )
+            ).scalar_one()
+            connection.execute(
+                text(
+                    "INSERT INTO resource_records (title, source_id, source_url,"
+                    " resource_category, language, record_origin) VALUES ('Legacy page',"
+                    " :sid, 'https://legacy.example.org/page', 'other', 'en', 'curated')"
+                ),
+                {"sid": source_id},
+            )
+        command.upgrade(alembic_config, "head")
+        with engine.connect() as connection:
+            source = connection.execute(
+                text(
+                    "SELECT name, review_status, category, crawl_policy, discovery_enabled,"
+                    " metadata_collection_status FROM sources WHERE slug = 'legacy-source'"
+                )
+            ).one()
+            assert tuple(source) == ("Legacy", "approved", "other", "none", False, "unknown")
+            record = connection.execute(
+                text(
+                    "SELECT title, record_origin, public_display_status, download_status,"
+                    " verification_status FROM resource_records"
+                    " WHERE source_url = 'https://legacy.example.org/page'"
+                )
+            ).one()
+            assert tuple(record) == ("Legacy page", "curated", "unknown", "unknown", "discovered")
+    finally:
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM resource_records"))
+            connection.execute(text("DELETE FROM sources WHERE slug = 'legacy-source'"))
+        command.upgrade(alembic_config, "head")

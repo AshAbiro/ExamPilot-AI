@@ -51,3 +51,13 @@ of this replaces running `flutter test`.
 - Access logs do not yet include user identity (there are no users).
 - `updated_at` is maintained by the ORM, not a database trigger, so raw SQL
   updates do not refresh it.
+
+## Phase 1.2
+
+- Flutter tests cannot run on this machine (Smart App Control); only `flutter analyze` ran locally. They run in CI (49 passed on `0500a88`).
+- dependency-review cannot run: the repository's dependency graph is disabled (HTTP 403 from the API). `pip-audit` in the backend workflow still runs and passes.
+- BRACU's sitemap returns 403 to the bot; NSU admissions disallows bots; several BD government sites were unreachable on 2026-12-10.
+- GitHub discovery is unauthenticated (60 requests/hour per IP); quota was exhausted during verification.
+- Sitemap entries have no titles; titles fall back to the URL path until a reviewer edits them.
+- Classification is rule-based and English/Bangla keyword driven; low-confidence labels are common.
+- Admin API has no user accounts or token rotation; keep it local-only.

@@ -89,6 +89,16 @@ jobs:
       - name: Live API integration check (migrate, seed, serve, test)
         run: uv run python scripts/integration_check.py
 
+      - name: Discovery CLI smoke test (offline, no third-party requests)
+        env:
+          PYTHONPATH: backend
+        run: |
+          uv run python -m app.cli sources validate
+          uv run python -m app.cli resources stats
+
+      - name: Discovery benchmark (offline, small, informational only)
+        run: uv run python scripts/benchmark_discovery.py --urls 2000 --repeat 1
+
   audit:
     name: Dependency vulnerability audit
     runs-on: ubuntu-24.04

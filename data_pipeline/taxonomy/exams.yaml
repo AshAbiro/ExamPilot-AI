@@ -1,0 +1,116 @@
+# ExamPilot AI — examination taxonomy (schema_version 1).
+#
+# Controlled codes used to tag sources and resources. Each entry carries only
+# names and search aliases (for rule-based classification). It deliberately
+# contains NO exam facts (formats, dates, fees, eligibility): those belong in
+# the verified exam registry (backend/app/seed/exam_registry.yaml) with sources.
+#
+# Codes that also exist in the exam registry use the same slug.
+# Aliases are matched case-insensitively on word boundaries in titles, URLs
+# and descriptions. Keep them specific: a short, ambiguous alias causes false
+# positives (e.g. "CA" is not an alias; "chartered accountancy" is).
+
+schema_version: 1
+
+groups:
+  - {code: english-proficiency, name: English proficiency, name_bn: ইংরেজি দক্ষতা}
+  - {code: bd-private-university-admission, name: Bangladesh private university admission, name_bn: বেসরকারি বিশ্ববিদ্যালয় ভর্তি}
+  - {code: bd-public-university-admission, name: Bangladesh public university admission, name_bn: সরকারি বিশ্ববিদ্যালয় ভর্তি}
+  - {code: engineering-medical-admission, name: Engineering and medical admission, name_bn: প্রকৌশল ও মেডিকেল ভর্তি}
+  - {code: academic-examination, name: School and college examinations, name_bn: একাডেমিক পরীক্ষা}
+  - {code: government-employment, name: Government and employment, name_bn: সরকারি চাকরি ও নিয়োগ}
+  - {code: international-examination, name: International examinations, name_bn: আন্তর্জাতিক পরীক্ষা}
+  - {code: professional-examination, name: Professional examinations, name_bn: পেশাগত পরীক্ষা}
+  - {code: general-education, name: General educational resources, name_bn: সাধারণ শিক্ষা উপকরণ}
+
+exams:
+  # ------------------------------------------------------------ English proficiency
+  - {code: ielts-academic, group: english-proficiency, name: IELTS Academic, aliases: [ielts academic]}
+  - {code: ielts-general-training, group: english-proficiency, name: IELTS General Training, aliases: [ielts general training, ielts gt]}
+  - {code: ielts, group: english-proficiency, name: IELTS (either module), aliases: [ielts, আইইএলটিএস]}
+  - {code: toefl, group: english-proficiency, name: TOEFL, aliases: [toefl, toefl ibt, toefl essentials]}
+  - {code: pte-academic, group: english-proficiency, name: PTE Academic, aliases: [pte academic, pearson test of english]}
+  - {code: duolingo-english-test, group: english-proficiency, name: Duolingo English Test, aliases: [duolingo english test]}
+  - {code: oet, group: english-proficiency, name: OET, aliases: [occupational english test]}
+  - {code: cambridge-english, group: english-proficiency, name: Cambridge English Qualifications, aliases: [cambridge english, b2 first, c1 advanced, c2 proficiency, linguaskill]}
+
+  # ------------------------------------------------------------ BD private university admission
+  - {code: bracu-admission, group: bd-private-university-admission, name: BRAC University admission, aliases: [brac university, bracu, ব্র্যাক বিশ্ববিদ্যালয়]}
+  - {code: nsu-admission, group: bd-private-university-admission, name: North South University admission, aliases: [north south university, নর্থ সাউথ বিশ্ববিদ্যালয়]}
+  - {code: aiub-admission, group: bd-private-university-admission, name: AIUB admission, aliases: [american international university-bangladesh, american international university bangladesh, aiub]}
+  - {code: iub-admission, group: bd-private-university-admission, name: "Independent University, Bangladesh admission", aliases: ["independent university, bangladesh", independent university bangladesh]}
+  - {code: ewu-admission, group: bd-private-university-admission, name: East West University admission, aliases: [east west university, ইস্ট ওয়েস্ট বিশ্ববিদ্যালয়]}
+  - {code: uiu-admission, group: bd-private-university-admission, name: United International University admission, aliases: [united international university]}
+  - {code: aust-admission, group: bd-private-university-admission, name: AUST admission, aliases: [ahsanullah university of science and technology, aust]}
+  - {code: ulab-admission, group: bd-private-university-admission, name: ULAB admission, aliases: [university of liberal arts bangladesh, ulab]}
+  - {code: diu-admission, group: bd-private-university-admission, name: Daffodil International University admission, aliases: [daffodil international university]}
+  - {code: uap-admission, group: bd-private-university-admission, name: University of Asia Pacific admission, aliases: [university of asia pacific]}
+  - {code: green-university-admission, group: bd-private-university-admission, name: Green University of Bangladesh admission, aliases: [green university of bangladesh]}
+  - {code: seu-admission, group: bd-private-university-admission, name: Southeast University admission, aliases: [southeast university]}
+  - {code: other-private-university-admission, group: bd-private-university-admission, name: Other private university admission, aliases: [private university admission, বেসরকারি বিশ্ববিদ্যালয় ভর্তি]}
+
+  # ------------------------------------------------------------ BD public university admission
+  - {code: du-admission, group: bd-public-university-admission, name: University of Dhaka admission, aliases: [university of dhaka, dhaka university, ঢাকা বিশ্ববিদ্যালয়]}
+  - {code: ju-admission, group: bd-public-university-admission, name: Jahangirnagar University admission, aliases: [jahangirnagar university, জাহাঙ্গীরনগর বিশ্ববিদ্যালয়]}
+  - {code: jnu-admission, group: bd-public-university-admission, name: Jagannath University admission, aliases: [jagannath university, জগন্নাথ বিশ্ববিদ্যালয়]}
+  - {code: gst-admission, group: bd-public-university-admission, name: GST cluster admission, aliases: [gst admission, gst cluster, গুচ্ছ ভর্তি]}
+  - {code: bup-admission, group: bd-public-university-admission, name: Bangladesh University of Professionals admission, aliases: [bangladesh university of professionals]}
+  - {code: nu-admission, group: bd-public-university-admission, name: National University admission, aliases: [national university, জাতীয় বিশ্ববিদ্যালয়]}
+  - {code: bmu-admission, group: bd-public-university-admission, name: Bangladesh Maritime University admission, aliases: [bangladesh maritime university]}
+  - {code: butex-admission, group: bd-public-university-admission, name: Bangladesh University of Textiles admission, aliases: [bangladesh university of textiles, butex]}
+  - {code: agricultural-university-admission, group: bd-public-university-admission, name: Agricultural university admission, aliases: [agricultural university admission, কৃষি গুচ্ছ]}
+
+  # ------------------------------------------------------------ Engineering and medical
+  - {code: buet-admission, group: engineering-medical-admission, name: BUET admission, aliases: [buet, bangladesh university of engineering and technology, বুয়েট]}
+  - {code: mist-admission, group: engineering-medical-admission, name: MIST admission, aliases: [military institute of science and technology]}
+  - {code: iut-admission, group: engineering-medical-admission, name: IUT admission, aliases: [islamic university of technology]}
+  - {code: duet-admission, group: engineering-medical-admission, name: DUET admission, aliases: [dhaka university of engineering & technology, dhaka university of engineering and technology, duet]}
+  - {code: mbbs-admission, group: engineering-medical-admission, name: MBBS admission, aliases: [mbbs admission, mbbs ভর্তি, মেডিকেল ভর্তি]}
+  - {code: bds-admission, group: engineering-medical-admission, name: BDS admission, aliases: [bds admission]}
+  - {code: afmc-admission, group: engineering-medical-admission, name: AFMC admission, aliases: [armed forces medical college, afmc]}
+
+  # ------------------------------------------------------------ Academic examinations
+  - {code: ssc, group: academic-examination, name: SSC, aliases: [ssc, secondary school certificate, এসএসসি]}
+  - {code: hsc, group: academic-examination, name: HSC, aliases: [hsc, higher secondary certificate, এইচএসসি]}
+  - {code: dakhil, group: academic-examination, name: Dakhil, aliases: [dakhil, দাখিল]}
+  - {code: alim, group: academic-examination, name: Alim, aliases: [alim exam, আলিম]}
+  - {code: o-level, group: academic-examination, name: Cambridge O Level, aliases: [o level, o-level]}
+  - {code: igcse, group: academic-examination, name: IGCSE, aliases: [igcse]}
+  - {code: as-level, group: academic-examination, name: AS Level, aliases: [as level, as-level]}
+  - {code: a-level, group: academic-examination, name: A Level, aliases: [a level, a-level]}
+  - {code: pearson-edexcel, group: academic-examination, name: Pearson Edexcel qualifications, aliases: [edexcel]}
+
+  # ------------------------------------------------------------ Government and employment
+  - {code: bcs, group: government-employment, name: BCS examination, aliases: [bcs, bangladesh civil service, বিসিএস]}
+  - {code: non-cadre-recruitment, group: government-employment, name: Non-cadre recruitment, aliases: [non-cadre, নন-ক্যাডার]}
+  - {code: bangladesh-bank-recruitment, group: government-employment, name: Bangladesh Bank recruitment, aliases: [bangladesh bank recruitment, বাংলাদেশ ব্যাংক নিয়োগ]}
+  - {code: combined-bank-recruitment, group: government-employment, name: Combined bank recruitment, aliases: [combined bank, সমন্বিত ব্যাংক]}
+  - {code: ntrca, group: government-employment, name: NTRCA teacher registration, aliases: [ntrca, শিক্ষক নিবন্ধন]}
+  - {code: primary-teacher-recruitment, group: government-employment, name: Primary teacher recruitment, aliases: [primary teacher recruitment, প্রাথমিক শিক্ষক নিয়োগ]}
+  - {code: judicial-service, group: government-employment, name: Judicial service examination, aliases: [judicial service, bjsc, জুডিশিয়াল সার্ভিস]}
+  - {code: ministry-recruitment, group: government-employment, name: Ministry recruitment, aliases: [ministry recruitment, মন্ত্রণালয় নিয়োগ]}
+  - {code: other-recruitment, group: government-employment, name: Other recruitment examinations, aliases: [recruitment exam, নিয়োগ পরীক্ষা]}
+
+  # ------------------------------------------------------------ International examinations
+  - {code: sat, group: international-examination, name: SAT, aliases: [sat suite, digital sat, psat]}
+  - {code: gre, group: international-examination, name: GRE, aliases: [gre general test, gre]}
+  - {code: gmat, group: international-examination, name: GMAT, aliases: [gmat]}
+  - {code: act, group: international-examination, name: ACT, aliases: [act test]}
+  - {code: ged, group: international-examination, name: GED, aliases: [ged test]}
+  - {code: ap, group: international-examination, name: AP, aliases: [advanced placement]}
+
+  # ------------------------------------------------------------ Professional examinations
+  - {code: ca, group: professional-examination, name: Chartered Accountancy, aliases: [chartered accountancy, chartered accountants]}
+  - {code: acca, group: professional-examination, name: ACCA, aliases: [acca]}
+  - {code: cma, group: professional-examination, name: CMA, aliases: [cost and management accountant, cma exam]}
+  - {code: cfa, group: professional-examination, name: CFA, aliases: [cfa program, chartered financial analyst]}
+  - {code: pmp, group: professional-examination, name: PMP, aliases: [pmp certification, project management professional]}
+  - {code: aws-certification, group: professional-examination, name: AWS certifications, aliases: [aws certification, aws certified]}
+  - {code: microsoft-certification, group: professional-examination, name: Microsoft certifications, aliases: [microsoft certification, microsoft certified]}
+  - {code: cisco-certification, group: professional-examination, name: Cisco certifications, aliases: [cisco certification, ccna]}
+  - {code: jlpt, group: professional-examination, name: JLPT, aliases: [jlpt, japanese-language proficiency test]}
+  - {code: topik, group: professional-examination, name: TOPIK, aliases: [topik]}
+  - {code: eps-topik, group: professional-examination, name: EPS-TOPIK, aliases: [eps-topik, eps topik]}
+
+  # ------------------------------------------------------------ General
+  - {code: general-education, group: general-education, name: General educational resource, aliases: []}

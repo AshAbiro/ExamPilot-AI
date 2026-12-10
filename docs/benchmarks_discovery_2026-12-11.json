@@ -1,0 +1,32 @@
+{
+  "measured_at": "2026-12-10T22:32:45+00:00",
+  "machine": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel"
+  },
+  "inputs": {
+    "sitemap_urls": 20000,
+    "repeat": 3,
+    "statistic": "median"
+  },
+  "sitemap_discovery": {
+    "seconds": 2.2985,
+    "urls_listed": 20000,
+    "items_emitted_after_filters": 5000,
+    "urls_per_second": 8701
+  },
+  "classification": {
+    "seconds": 12.9868,
+    "items_per_second": 1540
+  },
+  "fingerprinting": {
+    "seconds": 0.3354,
+    "items_per_second": 59622,
+    "unique_fingerprints": 20000
+  },
+  "csv_export": {
+    "seconds": 0.3465,
+    "rows_per_second": 57715
+  }
+}

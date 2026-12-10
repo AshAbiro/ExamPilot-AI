@@ -105,3 +105,65 @@ Map<String, Object?> readinessJson({bool ready = true}) {
 Map<String, Object?> versionJson() {
   return <String, Object?>{'api_version': 'v1', 'app_version': '0.1.0', 'git_sha': null};
 }
+
+Map<String, Object?> sourceSummaryJson({
+  String slug = 'ielts-official',
+  String name = 'IELTS official website',
+  String category = 'english_proficiency',
+  String reviewStatus = 'discovered',
+}) => <String, Object?>{
+  'slug': slug,
+  'name': name,
+  'organization': 'IELTS partners',
+  'base_url': 'https://www.ielts.org',
+  'source_type': 'official_exam_provider',
+  'category': category,
+  'authority_level': 'official_exam_body',
+  'exam_codes': <String>['ielts-academic'],
+  'subject_codes': <String>[],
+  'languages': <String>['en'],
+  'country': null,
+  'link_check_status': 'reachable',
+  'review_status': reviewStatus,
+};
+
+Map<String, Object?> sourceDetailJson({int publicResourceCount = 0}) => <String, Object?>{
+  ...sourceSummaryJson(),
+  'description': 'Official information about the IELTS test.',
+  'geographic_relevance': <String>['global'],
+  'terms_url': 'https://www.ielts.org/terms',
+  'licensing_url': null,
+  'licensing_notes': null,
+  'public_resource_count': publicResourceCount,
+};
+
+Map<String, Object?> resourceSummaryJson({
+  String id = '00000000-0000-4000-8000-000000000001',
+  String title = 'IELTS Academic test format',
+}) => <String, Object?>{
+  'id': id,
+  'title': title,
+  'description': 'What each part of the test contains.',
+  'source': <String, Object?>{
+    'slug': 'ielts-official',
+    'name': 'IELTS official website',
+    'organization': 'IELTS partners',
+    'source_type': 'official_exam_provider',
+    'category': 'english_proficiency',
+  },
+  'source_url': 'https://www.ielts.org/take-a-test/test-types/ielts-academic-test',
+  'resource_category': 'exam_guide',
+  'exam_slug': 'ielts-academic',
+  'exam_codes': <String>['ielts-academic'],
+  'subject_codes': <String>[],
+  'language': 'en',
+  'publication_date': null,
+  'retrieval_date': '2026-12-10',
+  'license_status': 'verified',
+  'commercial_use_status': 'unknown',
+  'redistribution_status': 'not_allowed',
+  'ai_training_status': 'unknown',
+  'verification_status': 'approved',
+  'acquisition_status': 'not_acquired',
+  'record_origin': 'discovery',
+};

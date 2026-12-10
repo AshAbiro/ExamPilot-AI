@@ -45,8 +45,13 @@ def test_exam_registry_round_trip(http: httpx.Client) -> None:
 
 
 def test_resources_and_errors_over_http(http: httpx.Client) -> None:
+    # Seeded resources have unverified rights, so none may be public (Phase 1.2 policy);
+    # the registered sources are listed.
     resources = http.get("/api/v1/resources").json()
-    assert resources["total"] >= 1
+    assert resources["total"] == 0
+    assert resources["items"] == []
+    sources = http.get("/api/v1/sources").json()
+    assert sources["total"] >= 1
     missing = http.get("/api/v1/exams/does-not-exist")
     assert missing.status_code == 404
     assert missing.json()["error"]["request_id"] == missing.headers["x-request-id"]

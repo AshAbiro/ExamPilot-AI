@@ -59,6 +59,18 @@ class PolicyViolationError(AppError):
     default_message = "The operation violates a content policy."
 
 
+class AuthenticationError(AppError):
+    status_code = HTTPStatus.UNAUTHORIZED
+    code = "unauthorized"
+    default_message = "Valid administrator credentials are required."
+
+
+class PermissionDeniedError(AppError):
+    status_code = HTTPStatus.FORBIDDEN
+    code = "forbidden"
+    default_message = "You do not have permission to perform this operation."
+
+
 class ServiceUnavailableError(AppError):
     status_code = HTTPStatus.SERVICE_UNAVAILABLE
     code = "service_unavailable"
@@ -120,7 +132,10 @@ async def _app_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101 - registered only for AppError
     if exc.status_code >= 500:
         logger.error("app_error", code=exc.code, error_message=exc.message)
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    response = error_response(exc.status_code, exc.code, exc.message, exc.details)
+    if isinstance(exc, AuthenticationError):
+        response.headers["WWW-Authenticate"] = "Bearer"
+    return response
 
 
 async def _http_exception_handler(_request: Request, exc: Exception) -> JSONResponse:

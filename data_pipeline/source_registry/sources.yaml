@@ -1,199 +1,1708 @@
-# ExamPilot AI — source registry (schema_version 1).
+# ExamPilot AI: source registry (schema_version 2).
 #
-# These are CANDIDATE sources discovered in Phase 1.1. Being listed here grants
-# no permission to copy, redistribute, commercially use or train AI models on
-# anything. Every entry is imported with review_status=discovered and
-# acquisition_allowed=false. See docs/DATA_LICENSING_POLICY.md.
+# These are CANDIDATE sources. Being listed here grants no permission to copy,
+# redistribute, commercially use or train AI models on anything. Every entry is
+# imported with review_status=discovered, acquisition_allowed=false, unknown
+# rights and discovery_enabled=false. See docs/DATA_LICENSING_POLICY.md and
+# docs/LICENSING_WORKFLOW.md.
+#
+# crawl_policy / discovery describe what discovery MAY do once an operator
+# enables the source. Commercial platforms are never crawled.
+#
+# Not registered: "XAM" (Category I of the Phase 1.2 candidate list). No official
+# website could be identified on 2026-12-11; see docs/SOURCE_DIRECTORY.md.
 #
 # Validate:   python -m data_pipeline.source_registry validate
-# Link check: python -m data_pipeline.source_registry check-links
-# Import:     python -m app.cli import-sources   (run from repo root, backend on PYTHONPATH)
+# Link check: python -m data_pipeline.source_registry check-links --output report.json
+# Import:     python -m app.cli sources import
 
-schema_version: 1
+schema_version: 2
 sources:
-  # ------------------------------------------------------------ IELTS
-  - slug: ielts-official
-    name: IELTS (official website)
-    organization: IELTS Partners (British Council, IDP IELTS, Cambridge University Press & Assessment)
-    base_url: https://ielts.org/
-    source_type: official_exam_provider
-    languages: [en]
-    licensing_notes: >-
-      Official reference for test format and rules. IELTS names and logos are
-      registered trade marks. No reuse rights assumed; link and cite only.
-  - slug: british-council-bangladesh
-    name: British Council Bangladesh
-    organization: British Council
-    base_url: https://www.britishcouncil.org.bd/
-    source_type: official_exam_provider
-    is_potential_licensing_partner: true
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
-  - slug: idp-ielts-bangladesh
-    name: IDP IELTS Bangladesh
-    organization: IDP Education
-    base_url: https://ielts.idp.com/bangladesh
-    source_type: official_exam_provider
-    is_potential_licensing_partner: true
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
-  - slug: cambridge-english
-    name: Cambridge English
-    organization: Cambridge University Press & Assessment
-    base_url: https://www.cambridgeenglish.org/
-    source_type: official_exam_provider
-    is_potential_licensing_partner: true
-    country: GB
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
-
-  # ------------------------------------------------------------ Private universities (Bangladesh)
-  - slug: bracu-admissions-sample-questions
-    name: BRAC University admission sample questions
-    organization: BRAC University
-    base_url: https://www.bracu.ac.bd/admissions/sample-questions
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Publicly viewable does not mean reusable. Rights unknown until confirmed with the university.
-  - slug: nsu-admissions
-    name: North South University Admissions
-    organization: North South University
-    base_url: https://admissions.northsouth.edu/
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown.
-  - slug: aiub
-    name: American International University-Bangladesh
-    organization: American International University-Bangladesh (AIUB)
-    base_url: https://www.aiub.edu/
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown.
-  - slug: iub
-    name: Independent University, Bangladesh
-    organization: Independent University, Bangladesh (IUB)
-    base_url: https://iub.edu.bd/
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown.
-  - slug: ewu
-    name: East West University
-    organization: East West University (EWU)
-    base_url: https://www.ewubd.edu/
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown.
-  - slug: uiu
-    name: United International University
-    organization: United International University (UIU)
-    base_url: https://www.uiu.ac.bd/
-    source_type: educational_institution
-    country: BD
-    languages: [en]
-    licensing_notes: Not reviewed. Rights unknown.
-
-  # ------------------------------------------------------------ Government (Bangladesh)
-  - slug: nctb
-    name: National Curriculum and Textbook Board
-    organization: National Curriculum and Textbook Board (NCTB), Government of Bangladesh
-    base_url: https://nctb.gov.bd/
-    source_type: government_organization
-    country: BD
-    languages: [bn, en]
-    licensing_notes: >-
-      Not reviewed. Government publication does not by itself grant reuse
-      rights; terms for textbooks must be confirmed before any use.
-  - slug: dhaka-education-board
-    name: Board of Intermediate and Secondary Education, Dhaka
-    organization: Board of Intermediate and Secondary Education, Dhaka
-    base_url: https://dhakaeducationboard.gov.bd/
-    source_type: government_organization
-    country: BD
-    languages: [bn, en]
-    licensing_notes: Not reviewed. Rights unknown.
-  - slug: bpsc
-    name: Bangladesh Public Service Commission
-    organization: Bangladesh Public Service Commission (BPSC)
-    base_url: https://bpsc.gov.bd/
-    source_type: government_organization
-    country: BD
-    languages: [bn, en]
-    licensing_notes: Not reviewed. Rights unknown.
-
-  # ------------------------------------------------------------ Research datasets and open resources
-  - slug: huggingface-datasets
-    name: Hugging Face Datasets
-    organization: Hugging Face
-    base_url: https://huggingface.co/datasets
-    source_type: research_dataset_repository
-    languages: [en, bn]
-    licensing_notes: >-
-      Licences are declared per dataset and vary (including research-only and
-      non-commercial). Each dataset must be reviewed individually.
-  - slug: openslr
-    name: OpenSLR
-    organization: OpenSLR
-    base_url: https://www.openslr.org/
-    source_type: research_dataset_repository
-    languages: [en, bn]
-    licensing_notes: Licences are declared per resource. Each resource must be reviewed individually.
-  - slug: project-gutenberg
-    name: Project Gutenberg
-    organization: Project Gutenberg Literary Archive Foundation
-    base_url: https://www.gutenberg.org/
-    source_type: open_educational_resource
-    country: US
-    languages: [en]
-    licensing_notes: >-
-      Many works are described as public domain in the United States; status
-      can differ by country, and Project Gutenberg's own terms of use and
-      trade mark apply. Verify per work and per jurisdiction.
-  - slug: princeton-wordnet
-    name: WordNet
-    organization: Princeton University
-    base_url: https://wordnet.princeton.edu/
-    source_type: research_dataset_repository
-    country: US
-    languages: [en]
-    licensing_notes: Distributed under its own WordNet licence; confirm terms before use.
-  - slug: world-bank-open-data
-    name: World Bank Open Data
-    organization: The World Bank
-    base_url: https://data.worldbank.org/
-    source_type: research_dataset_repository
-    languages: [en]
-    licensing_notes: Licence terms are published per dataset; confirm before use.
-  - slug: wikimedia-commons
-    name: Wikimedia Commons
-    organization: Wikimedia Foundation
-    base_url: https://commons.wikimedia.org/
-    source_type: open_educational_resource
-    languages: [en, bn]
-    licensing_notes: >-
-      Licences are declared per file (public domain, CC0, CC BY, CC BY-SA and
-      others). Each file must be reviewed and attributed individually.
-  - slug: benqa
-    name: BEnQA benchmark (GitHub)
-    organization: BEnQA authors (GitHub repository sheikhshafayat/BEnQA)
-    base_url: https://github.com/sheikhshafayat/BEnQA
-    source_type: research_dataset_repository
-    languages: [bn, en]
-    licensing_notes: >-
-      Research benchmark. Repository licence and the rights to the underlying
-      exam questions must both be confirmed before any use.
-  - slug: banglabert
-    name: BanglaBERT (GitHub)
-    organization: CSE BUET NLP Group (csebuetnlp)
-    base_url: https://github.com/csebuetnlp/banglabert
-    source_type: research_dataset_repository
-    languages: [bn]
-    licensing_notes: >-
-      Model and code repository. Licence terms for code and model weights must
-      be confirmed before integration.
+- slug: ielts-official
+  name: IELTS (official website)
+  organization: IELTS Partners (British Council, IDP IELTS, Cambridge University Press & Assessment)
+  base_url: https://ielts.org/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [ielts, ielts-academic, ielts-general-training]
+  subject_codes: [reading, writing, listening, speaking]
+  languages: [en]
+  geographic_relevance: [global]
+  description: 'Official IELTS information: test types, format, results, preparation and news.'
+  licensing_notes: Official reference for test format and rules. IELTS names and logos are registered
+    trade marks. No reuse rights assumed; link and cite only. See /legal/ielts-copyright-and-trade-mark-statement.
+  notes: Sitemaps listed in robots.txt (checked 2026-12-10). Only test-taker, news and legal pages are
+    in scope.
+  approved_domains: [ielts.org]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: weekly
+  discovery:
+    methods:
+    - type: sitemap
+      urls: ['https://ielts.org/sitemaps-1-section-page-1-sitemap.xml', 'https://ielts.org/sitemaps-1-section-news-1-sitemap.xml']
+      include_paths: [/take-a-test/*, /news-and-insights/*, /about-ielts, /legal/ielts-copyright-and-trade-mark-statement*]
+      max_urls: 300
+      max_sitemaps: 2
+- slug: takeielts-british-council
+  name: Take IELTS (British Council)
+  organization: British Council
+  base_url: https://takeielts.britishcouncil.org/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [ielts, ielts-academic, ielts-general-training]
+  subject_codes: [reading, writing, listening, speaking]
+  languages: [en]
+  geographic_relevance: [global]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Preparation material is the British Council's copyright; any reuse requires
+    a licence.
+  notes: robots.txt request timed out from the development network on 2026-12-10; no discovery configured.
+- slug: british-council-bangladesh
+  name: British Council Bangladesh
+  organization: British Council
+  base_url: https://www.britishcouncil.org.bd/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [ielts, ielts-academic, ielts-general-training]
+  languages: [en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+  notes: robots.txt request timed out from the development network on 2026-12-10.
+- slug: idp-ielts-bangladesh
+  name: IDP IELTS Bangladesh
+  organization: IDP Education
+  base_url: https://ielts.idp.com/bangladesh
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [ielts, ielts-academic, ielts-general-training]
+  languages: [en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+  notes: 'The sitemap at /sitemap.xml was served with ''Content-Encoding: base64'' on 2026-12-10, which
+    the discovery fetcher refuses; no discovery configured.'
+- slug: cambridge-english
+  name: Cambridge English
+  organization: Cambridge University Press & Assessment
+  base_url: https://www.cambridgeenglish.org/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [cambridge-english]
+  subject_codes: [reading, writing, listening, speaking]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Rights unknown; any reuse requires a licence or written permission.
+  notes: Sitemap listed in robots.txt (checked 2026-12-10). Only global English exam pages (no locale
+    prefix) are in scope.
+  approved_domains: [cambridgeenglish.org]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: sitemap
+      urls: ['https://www.cambridgeenglish.org/sitemap_seo.xml']
+      include_paths: [/exams-and-tests/*]
+      max_urls: 400
+      max_sitemaps: 1
+- slug: ets
+  name: ETS (TOEFL and GRE)
+  organization: Educational Testing Service
+  base_url: https://www.ets.org/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [toefl, gre]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: pearson-pte
+  name: PTE Academic
+  organization: Pearson
+  base_url: https://www.pearsonpte.com/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [pte-academic]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: duolingo-english-test
+  name: Duolingo English Test
+  organization: Duolingo, Inc.
+  base_url: https://englishtest.duolingo.com/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [duolingo-english-test]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: oet
+  name: OET (Occupational English Test)
+  organization: Cambridge Boxhill Language Assessment
+  base_url: https://oet.com/
+  source_type: official_exam_provider
+  category: english_proficiency
+  authority: official_exam_body
+  exam_codes: [oet]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: bracu
+  name: BRAC University
+  organization: BRAC University
+  base_url: https://www.bracu.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [bracu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: 'robots.txt (checked 2026-12-10) sets Crawl-delay: 10, which discovery honours. The sitemap index
+    lists ~10,000 pages, mostly staff profiles: only /admissions pages are in scope.'
+  approved_domains: [bracu.ac.bd]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: weekly
+  discovery:
+    methods:
+    - type: sitemap
+      urls: ['https://www.bracu.ac.bd/sitemap.xml']
+      include_paths: [/admissions, /admissions/*]
+      max_urls: 200
+      max_sitemaps: 3
+- slug: bracu-admissions-sample-questions
+  name: BRAC University admission sample questions
+  organization: BRAC University
+  base_url: https://www.bracu.ac.bd/admissions/sample-questions
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [bracu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Publicly viewable does not mean reusable. Rights unknown until confirmed with the university.
+  approved_domains: [bracu.ac.bd]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: direct_url
+      urls: ['https://www.bracu.ac.bd/admissions/sample-questions']
+- slug: nsu-admissions
+  name: North South University Admissions
+  organization: North South University
+  base_url: https://admissions.northsouth.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [nsu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: robots.txt on admissions.northsouth.edu and www.northsouth.edu returned HTTP 403 on 2026-12-10.
+    ExamPilot treats that as 'disallow all', so this configuration is expected to be blocked until NSU
+    permits access.
+  approved_domains: [northsouth.edu]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: direct_url
+      urls: ['https://admissions.northsouth.edu/']
+- slug: aiub
+  name: American International University-Bangladesh
+  organization: American International University-Bangladesh (AIUB)
+  base_url: https://www.aiub.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [aiub-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: iub
+  name: Independent University, Bangladesh
+  organization: Independent University, Bangladesh (IUB)
+  base_url: https://iub.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [iub-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: ewu
+  name: East West University
+  organization: East West University (EWU)
+  base_url: https://www.ewubd.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [ewu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: uiu
+  name: United International University
+  organization: United International University (UIU)
+  base_url: https://www.uiu.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [uiu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: aust
+  name: Ahsanullah University of Science and Technology
+  organization: Ahsanullah University of Science and Technology (AUST)
+  base_url: https://www.aust.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [aust-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: ulab
+  name: University of Liberal Arts Bangladesh
+  organization: University of Liberal Arts Bangladesh (ULAB)
+  base_url: https://ulab.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [ulab-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: diu
+  name: Daffodil International University
+  organization: Daffodil International University (DIU)
+  base_url: https://daffodilvarsity.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [diu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: uap
+  name: University of Asia Pacific
+  organization: University of Asia Pacific (UAP)
+  base_url: https://www.uap-bd.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [uap-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: green-university
+  name: Green University of Bangladesh
+  organization: Green University of Bangladesh
+  base_url: https://green.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [green-university-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: du-admission
+  name: University of Dhaka admission
+  organization: University of Dhaka
+  base_url: https://admission.eis.du.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [du-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: buet
+  name: Bangladesh University of Engineering and Technology
+  organization: BUET
+  base_url: https://www.buet.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [buet-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: jahangirnagar-university
+  name: Jahangirnagar University
+  organization: Jahangirnagar University
+  base_url: https://juniv.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [ju-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: jagannath-university
+  name: Jagannath University
+  organization: Jagannath University
+  base_url: https://jnu.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [jnu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: mist-admission
+  name: MIST admission
+  organization: Military Institute of Science and Technology (MIST)
+  base_url: https://admission.mist.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [mist-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: iut-admission
+  name: IUT admission
+  organization: Islamic University of Technology (IUT)
+  base_url: https://admission.iutoic-dhaka.edu/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [iut-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: gst-admission
+  name: GST cluster admission
+  organization: GST integrated admission (general, science and technology universities)
+  base_url: https://gstadmission.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [gst-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: bup
+  name: Bangladesh University of Professionals
+  organization: Bangladesh University of Professionals (BUP)
+  base_url: https://bup.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [bup-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: national-university
+  name: National University, Bangladesh
+  organization: National University, Bangladesh
+  base_url: https://www.nu.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [nu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: southeast-university
+  name: Southeast University
+  organization: Southeast University
+  base_url: https://seu.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [seu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: bangladesh-maritime-university
+  name: Bangladesh Maritime University
+  organization: Bangladesh Maritime University
+  base_url: https://bmu.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [bmu-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: butex
+  name: Bangladesh University of Textiles
+  organization: Bangladesh University of Textiles (BUTEX)
+  base_url: https://butex.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [butex-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: duet
+  name: Dhaka University of Engineering & Technology
+  organization: DUET, Gazipur
+  base_url: https://www.duet.ac.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [duet-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: dgme
+  name: Directorate General of Medical Education
+  organization: Directorate General of Medical Education (DGME), Government of Bangladesh
+  base_url: https://dgme.gov.bd/
+  source_type: government_organization
+  category: university_admission
+  authority: government
+  exam_codes: [mbbs-admission, bds-admission]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: afmc
+  name: Armed Forces Medical College
+  organization: Armed Forces Medical College (AFMC)
+  base_url: https://afmc.edu.bd/
+  source_type: educational_institution
+  category: university_admission
+  authority: academic_institution
+  exam_codes: [afmc-admission]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: nctb
+  name: National Curriculum and Textbook Board
+  organization: National Curriculum and Textbook Board (NCTB), Government of Bangladesh
+  base_url: https://nctb.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  exam_codes: [ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  description: Curriculum and textbook authority.
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: dhaka-education-board
+  name: Board of Intermediate and Secondary Education, Dhaka
+  organization: Board of Intermediate and Secondary Education, Dhaka
+  base_url: https://dhakaeducationboard.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  exam_codes: [ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: education-board-results
+  name: Education Board Results portal
+  organization: Education Boards of Bangladesh
+  base_url: https://educationboard.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  exam_codes: [ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: dshe
+  name: Directorate of Secondary and Higher Education
+  organization: DSHE, Government of Bangladesh
+  base_url: https://dshe.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: teachers-portal
+  name: Teachers' Portal (Shikkhok Batayon)
+  organization: a2i / Ministry of Education, Government of Bangladesh
+  base_url: https://teachers.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  exam_codes: [ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+  notes: Content is contributed by individual teachers; rights vary by contributor.
+- slug: bmeb
+  name: Bangladesh Madrasah Education Board
+  organization: Bangladesh Madrasah Education Board
+  base_url: https://bmeb.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  exam_codes: [dakhil, alim]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bteb
+  name: Bangladesh Technical Education Board
+  organization: Bangladesh Technical Education Board
+  base_url: https://bteb.gov.bd/
+  source_type: government_organization
+  category: national_academic
+  authority: government
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bpsc
+  name: Bangladesh Public Service Commission
+  organization: Bangladesh Public Service Commission (BPSC)
+  base_url: https://bpsc.gov.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [bcs, non-cadre-recruitment]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bangladesh-bank
+  name: Bangladesh Bank
+  organization: Bangladesh Bank (central bank)
+  base_url: https://www.bb.org.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [bangladesh-bank-recruitment]
+  subject_codes: [economics]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+  notes: Listed in both Category D and H of the candidate list; registered once.
+- slug: bangladesh-bank-erecruitment
+  name: Bangladesh Bank e-Recruitment
+  organization: Bangladesh Bank
+  base_url: https://erecruitment.bb.org.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [bangladesh-bank-recruitment, combined-bank-recruitment]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: ntrca
+  name: Non-Government Teachers' Registration and Certification Authority
+  organization: NTRCA
+  base_url: https://ntrca.gov.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [ntrca]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: dpe
+  name: Directorate of Primary Education
+  organization: Directorate of Primary Education (DPE)
+  base_url: https://www.dpe.gov.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [primary-teacher-recruitment]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bjsc
+  name: Bangladesh Judicial Service Commission
+  organization: Bangladesh Judicial Service Commission
+  base_url: https://bjsc.gov.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [judicial-service]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: teletalk-alljobs
+  name: Teletalk government job applications
+  organization: Teletalk Bangladesh Limited (state-owned)
+  base_url: https://alljobs.teletalk.com.bd/
+  source_type: government_organization
+  category: government_employment
+  authority: government
+  exam_codes: [ministry-recruitment, other-recruitment]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: college-board-sat
+  name: SAT Suite of Assessments
+  organization: College Board
+  base_url: https://satsuite.collegeboard.org/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [sat]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: college-board-bluebook
+  name: Bluebook (digital testing app)
+  organization: College Board
+  base_url: https://bluebook.collegeboard.org/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [sat, ap]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: ap-students
+  name: AP Students
+  organization: College Board
+  base_url: https://apstudents.collegeboard.org/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [ap]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: khan-academy
+  name: Khan Academy
+  organization: Khan Academy (non-profit)
+  base_url: https://www.khanacademy.org/
+  source_type: open_educational_resource
+  category: international_exam
+  authority: open_community
+  exam_codes: [sat]
+  subject_codes: [mathematics]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Not reviewed. Khan Academy content is under its own terms; some material is CC BY-NC-SA,
+    which excludes commercial use. Verify per item.
+- slug: mba-com
+  name: mba.com (GMAT)
+  organization: Graduate Management Admission Council (GMAC)
+  base_url: https://www.mba.com/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [gmat]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: act
+  name: ACT
+  organization: ACT, Inc.
+  base_url: https://www.act.org/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [act]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: ged
+  name: GED Testing Service
+  organization: GED Testing Service
+  base_url: https://ged.com/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [ged]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: cambridge-international
+  name: Cambridge International Education
+  organization: Cambridge University Press & Assessment
+  base_url: https://www.cambridgeinternational.org/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [o-level, igcse, as-level, a-level]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global, BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Past papers and mark schemes are Cambridge copyright; any reuse requires
+    a licence.
+- slug: pearson-qualifications
+  name: Pearson Qualifications (Edexcel)
+  organization: Pearson
+  base_url: https://qualifications.pearson.com/
+  source_type: official_exam_provider
+  category: international_exam
+  authority: official_exam_body
+  exam_codes: [pearson-edexcel, igcse, a-level]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global, BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Not reviewed. Past papers and mark schemes are Pearson copyright; any reuse requires
+    a licence.
+- slug: icab
+  name: Institute of Chartered Accountants of Bangladesh
+  organization: ICAB
+  base_url: https://www.icab.org.bd/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [ca]
+  languages: [en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: acca
+  name: ACCA
+  organization: Association of Chartered Certified Accountants
+  base_url: https://www.accaglobal.com/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [acca]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: icmab
+  name: Institute of Cost and Management Accountants of Bangladesh
+  organization: ICMAB
+  base_url: https://www.icmab.org.bd/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [cma]
+  languages: [en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: cfa-institute
+  name: CFA Institute
+  organization: CFA Institute
+  base_url: https://www.cfainstitute.org/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [cfa]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: pmi
+  name: Project Management Institute
+  organization: Project Management Institute (PMI)
+  base_url: https://www.pmi.org/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [pmp]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: aws-certification
+  name: AWS Certification
+  organization: Amazon Web Services
+  base_url: https://aws.amazon.com/certification/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [aws-certification]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: microsoft-credentials
+  name: Microsoft Credentials
+  organization: Microsoft
+  base_url: https://learn.microsoft.com/credentials/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [microsoft-certification]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: cisco-certifications
+  name: Cisco training and certifications
+  organization: Cisco Systems
+  base_url: https://www.cisco.com/site/us/en/learn/training-certifications/index.html
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [cisco-certification]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: jlpt
+  name: Japanese-Language Proficiency Test
+  organization: Japan Foundation and JEES
+  base_url: https://www.jlpt.jp/e/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [jlpt]
+  languages: [en]
+  country: JP
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: topik
+  name: TOPIK
+  organization: National Institute for International Education (Korea)
+  base_url: https://www.topik.go.kr/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [topik]
+  languages: [en]
+  country: KR
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: eps-topik
+  name: Employment Permit System (EPS-TOPIK)
+  organization: HRD Korea
+  base_url: https://www.eps.go.kr/
+  source_type: official_exam_provider
+  category: professional_exam
+  authority: official_exam_body
+  exam_codes: [eps-topik]
+  languages: [en]
+  country: KR
+  geographic_relevance: [global]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+  notes: URL added by ExamPilot (not in the Phase 1.2 candidate list); ownership to be verified.
+- slug: project-gutenberg
+  name: Project Gutenberg
+  organization: Project Gutenberg Literary Archive Foundation
+  base_url: https://www.gutenberg.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  subject_codes: [english, reading]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Many works are described as public domain in the United States; status can differ by
+    country, and Project Gutenberg's own terms of use and trade mark apply. Verify per work and per jurisdiction.
+- slug: voa-learning-english
+  name: VOA Learning English
+  organization: Voice of America
+  base_url: https://learningenglish.voanews.com/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: government
+  subject_codes: [english, listening, vocabulary]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Not reviewed. Much VOA content is described as public domain, but third-party material
+    (photos, wire stories) is excluded. Verify per item.
+- slug: simple-wikipedia
+  name: Simple English Wikipedia
+  organization: Wikimedia Foundation
+  base_url: https://simple.wikipedia.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  subject_codes: [english, reading]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Text is generally CC BY-SA (share-alike, attribution required); media licences vary
+    per file.
+- slug: world-bank-open-data
+  name: World Bank Open Data
+  organization: The World Bank
+  base_url: https://data.worldbank.org/
+  source_type: research_dataset_repository
+  category: open_educational_resource
+  authority: international_organization
+  subject_codes: [economics, general-knowledge]
+  languages: [en]
+  geographic_relevance: [global, BD]
+  licensing_notes: Licence terms are published per dataset (many CC BY 4.0); confirm before use.
+- slug: our-world-in-data
+  name: Our World in Data
+  organization: Global Change Data Lab
+  base_url: https://ourworldindata.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: research_publisher
+  subject_codes: [general-knowledge, economics]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Not reviewed. Own charts are described as CC BY; third-party data keeps its own licence.
+- slug: openstax
+  name: OpenStax
+  organization: Rice University
+  base_url: https://openstax.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: academic_institution
+  subject_codes: [mathematics, physics, chemistry, biology, economics]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Not reviewed. Textbooks are generally CC BY; verify per book (some are CC BY-NC-SA).
+- slug: princeton-wordnet
+  name: WordNet
+  organization: Princeton University
+  base_url: https://wordnet.princeton.edu/
+  source_type: research_dataset_repository
+  category: open_educational_resource
+  authority: academic_institution
+  subject_codes: [vocabulary, english]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Distributed under its own WordNet licence; confirm terms before use.
+- slug: tatoeba
+  name: Tatoeba
+  organization: Tatoeba Association
+  base_url: https://tatoeba.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  subject_codes: [vocabulary, english, bangla]
+  languages: [en, bn]
+  geographic_relevance: [global]
+  licensing_notes: Not reviewed. Sentences are generally CC BY 2.0 FR; audio licences vary per contributor.
+- slug: wikimedia-commons
+  name: Wikimedia Commons
+  organization: Wikimedia Foundation
+  base_url: https://commons.wikimedia.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  languages: [en, bn]
+  geographic_relevance: [global]
+  licensing_notes: Licences are declared per file (public domain, CC0, CC BY, CC BY-SA and others). Each
+    file must be reviewed and attributed individually.
+- slug: openverse
+  name: Openverse
+  organization: WordPress Foundation
+  base_url: https://openverse.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Search index of openly licensed media; the licence of each item is set by its original
+    publisher.
+- slug: oer-commons
+  name: OER Commons
+  organization: ISKME
+  base_url: https://www.oercommons.org/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: open_community
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Aggregator; licences vary per resource. Verify each item at its origin.
+- slug: open-textbook-library
+  name: Open Textbook Library
+  organization: University of Minnesota
+  base_url: https://open.umn.edu/opentextbooks/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: academic_institution
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: Licences vary per textbook (CC BY, CC BY-SA, CC BY-NC...). Verify per book.
+- slug: mit-ocw
+  name: MIT OpenCourseWare
+  organization: Massachusetts Institute of Technology
+  base_url: https://ocw.mit.edu/
+  source_type: open_educational_resource
+  category: open_educational_resource
+  authority: academic_institution
+  subject_codes: [mathematics, physics, computer-science]
+  languages: [en]
+  country: US
+  geographic_relevance: [global]
+  licensing_notes: 'Generally CC BY-NC-SA 4.0: non-commercial only. Third-party content excluded.'
+- slug: huggingface-datasets
+  name: Hugging Face Datasets
+  organization: Hugging Face
+  base_url: https://huggingface.co/datasets
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  languages: [en, bn]
+  geographic_relevance: [global]
+  licensing_notes: Licences are declared per dataset and vary (including research-only and non-commercial).
+    Each dataset must be reviewed individually.
+- slug: kaggle-datasets
+  name: Kaggle Datasets
+  organization: Kaggle (Google)
+  base_url: https://www.kaggle.com/datasets
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Licences are declared per dataset; downloads require an account and acceptance of Kaggle
+    terms. Not automated.
+- slug: openslr
+  name: OpenSLR
+  organization: OpenSLR
+  base_url: https://www.openslr.org/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  subject_codes: [speaking, listening]
+  languages: [en, bn]
+  geographic_relevance: [global]
+  licensing_notes: Licences are declared per resource. Each resource must be reviewed individually.
+- slug: openslr-101
+  name: OpenSLR resource 101
+  organization: OpenSLR
+  base_url: https://www.openslr.org/101/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  subject_codes: [listening, speaking]
+  languages: [en]
+  geographic_relevance: [global]
+  description: Speech resource listed as SLR101 in the candidate list.
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions).
+  approved_domains: [openslr.org]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: direct_url
+      urls: ['https://www.openslr.org/101/']
+- slug: openslr-12
+  name: LibriSpeech ASR corpus (OpenSLR 12)
+  organization: OpenSLR
+  base_url: https://www.openslr.org/12/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  subject_codes: [listening, speaking]
+  languages: [en]
+  geographic_relevance: [global]
+  description: Read English speech corpus.
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions).
+  approved_domains: [openslr.org]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: direct_url
+      urls: ['https://www.openslr.org/12/']
+- slug: openslr-60
+  name: LibriTTS corpus (OpenSLR 60)
+  organization: OpenSLR
+  base_url: https://www.openslr.org/60/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  subject_codes: [listening, speaking]
+  languages: [en]
+  geographic_relevance: [global]
+  description: English text-to-speech corpus.
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions).
+  approved_domains: [openslr.org]
+  crawl_policy: feeds_and_sitemaps
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: direct_url
+      urls: ['https://www.openslr.org/60/']
+- slug: common-voice
+  name: Mozilla Common Voice
+  organization: Mozilla Foundation
+  base_url: https://commonvoice.mozilla.org/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  subject_codes: [speaking]
+  languages: [en, bn]
+  geographic_relevance: [global]
+  licensing_notes: Dataset described as CC0; the terms of use forbid attempting to identify speakers.
+    Verify before use.
+- slug: benqa
+  name: BEnQA benchmark (GitHub)
+  organization: BEnQA authors (GitHub repository sheikhshafayat/BEnQA)
+  base_url: https://github.com/sheikhshafayat/BEnQA
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: research_publisher
+  exam_codes: [ssc, hsc]
+  subject_codes: [mathematics, physics, chemistry, biology]
+  languages: [bn, en]
+  geographic_relevance: [BD]
+  licensing_notes: Research benchmark. Repository licence and the rights to the underlying exam questions
+    must both be confirmed before any use.
+  approved_domains: [github.com]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: github_repository
+      repos: [sheikhshafayat/BEnQA]
+- slug: banglabert
+  name: BanglaBERT (GitHub)
+  organization: CSE BUET NLP Group (csebuetnlp)
+  base_url: https://github.com/csebuetnlp/banglabert
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: academic_institution
+  subject_codes: [bangla]
+  languages: [bn]
+  geographic_relevance: [BD]
+  licensing_notes: Model and code repository. Licence terms for code and model weights must be confirmed
+    before integration.
+  approved_domains: [github.com]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: github_repository
+      repos: [csebuetnlp/banglabert]
+- slug: banglarqa
+  name: BanglaRQA (GitHub)
+  organization: BanglaRQA authors
+  base_url: https://github.com/sartajekram419/BanglaRQA
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: research_publisher
+  subject_codes: [bangla, reading]
+  languages: [bn]
+  geographic_relevance: [BD]
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions).
+  approved_domains: [github.com]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: github_repository
+      repos: [sartajekram419/BanglaRQA]
+- slug: grade-school-math
+  name: 'GSM8K: grade school math (GitHub)'
+  organization: OpenAI
+  base_url: https://github.com/openai/grade-school-math
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: research_publisher
+  subject_codes: [mathematics]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions).
+  approved_domains: [github.com]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: github_repository
+      repos: [openai/grade-school-math]
+- slug: hendrycks-math
+  name: MATH dataset (GitHub)
+  organization: Dan Hendrycks et al.
+  base_url: https://github.com/hendrycks/math
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: research_publisher
+  subject_codes: [mathematics]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions). The problems originate from
+    competition mathematics; their rights are separate.
+  approved_domains: [github.com]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: github_repository
+      repos: [hendrycks/math]
+- slug: nctb-qa-huggingface
+  name: NCTB-QA (Hugging Face)
+  organization: Dataset author eyasir2047
+  base_url: https://huggingface.co/datasets/eyasir2047/NCTB-QA
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: open_community
+  exam_codes: [ssc, hsc]
+  subject_codes: [reading, bangla]
+  languages: [bn]
+  geographic_relevance: [BD]
+  licensing_notes: Licence is declared by the publisher and must be reviewed. A declared licence does
+    not establish rights to all underlying material (e.g. exam questions). Content appears derived from
+    NCTB textbooks, whose rights belong to NCTB.
+  approved_domains: [huggingface.co]
+  crawl_policy: api_only
+  discovery_frequency: monthly
+  discovery:
+    methods:
+    - type: huggingface_dataset
+      datasets: [eyasir2047/NCTB-QA]
+- slug: bangla-corpus
+  name: Bangla National Corpus
+  organization: Bangla language technology project, Government of Bangladesh
+  base_url: https://corpus.bangla.gov.bd/
+  source_type: government_organization
+  category: research_dataset
+  authority: government
+  subject_codes: [bangla]
+  languages: [bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: squad
+  name: SQuAD (Stanford Question Answering Dataset)
+  organization: Stanford NLP
+  base_url: https://rajpurkar.github.io/SQuAD-explorer/
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: academic_institution
+  subject_codes: [reading]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Described as CC BY-SA 4.0; passages come from Wikipedia. Verify before use.
+- slug: efcamdat
+  name: EF-Cambridge Open Language Database (EFCAMDAT)
+  organization: University of Cambridge and EF Education First
+  base_url: https://ef-lab.mml.cam.ac.uk/EFCAMDAT.html
+  source_type: research_dataset_repository
+  category: research_dataset
+  authority: academic_institution
+  subject_codes: [writing, english]
+  languages: [en]
+  geographic_relevance: [global]
+  licensing_notes: Access requires registration and agreement to research-only terms. Not automated.
+- slug: bbs
+  name: Bangladesh Bureau of Statistics
+  organization: Bangladesh Bureau of Statistics (BBS)
+  base_url: https://bbs.gov.bd/
+  source_type: government_organization
+  category: current_affairs
+  authority: government
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge, economics]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: data-gov-bd
+  name: Bangladesh Open Data Portal
+  organization: Government of Bangladesh
+  base_url: https://data.gov.bd/
+  source_type: government_organization
+  category: current_affairs
+  authority: government
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: ministry-of-finance
+  name: Ministry of Finance
+  organization: Finance Division, Government of Bangladesh
+  base_url: https://mof.gov.bd/
+  source_type: government_organization
+  category: current_affairs
+  authority: government
+  exam_codes: [bcs]
+  subject_codes: [economics, general-knowledge]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bdlaws
+  name: Laws of Bangladesh
+  organization: Legislative and Parliamentary Affairs Division
+  base_url: https://bdlaws.minlaw.gov.bd/
+  source_type: government_organization
+  category: current_affairs
+  authority: government
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: bangladesh-national-portal
+  name: Bangladesh National Portal
+  organization: Government of Bangladesh
+  base_url: https://bangladesh.gov.bd/
+  source_type: government_organization
+  category: current_affairs
+  authority: government
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: Not reviewed. Government publication does not by itself grant reuse rights; terms must
+    be confirmed before any use beyond linking.
+- slug: banglapedia
+  name: Banglapedia (English)
+  organization: Asiatic Society of Bangladesh
+  base_url: https://en.banglapedia.org/
+  source_type: open_educational_resource
+  category: current_affairs
+  authority: research_publisher
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: bss-news
+  name: Bangladesh Sangbad Sangstha (BSS)
+  organization: BSS, the national news agency
+  base_url: https://www.bssnews.net/
+  source_type: government_organization
+  category: current_affairs
+  authority: news_agency
+  subject_codes: [general-knowledge]
+  languages: [en, bn]
+  country: BD
+  geographic_relevance: [BD]
+  licensing_notes: News articles are copyright of the agency; link only.
+- slug: united-nations
+  name: United Nations
+  organization: United Nations
+  base_url: https://www.un.org/
+  source_type: government_organization
+  category: current_affairs
+  authority: international_organization
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [en]
+  geographic_relevance: [global, BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: world-bank
+  name: The World Bank
+  organization: The World Bank
+  base_url: https://www.worldbank.org/
+  source_type: government_organization
+  category: current_affairs
+  authority: international_organization
+  exam_codes: [bcs]
+  subject_codes: [economics, general-knowledge]
+  languages: [en]
+  geographic_relevance: [global, BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: imf
+  name: International Monetary Fund
+  organization: International Monetary Fund
+  base_url: https://www.imf.org/
+  source_type: government_organization
+  category: current_affairs
+  authority: international_organization
+  exam_codes: [bcs]
+  subject_codes: [economics]
+  languages: [en]
+  geographic_relevance: [global, BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: who
+  name: World Health Organization
+  organization: World Health Organization
+  base_url: https://www.who.int/
+  source_type: government_organization
+  category: current_affairs
+  authority: international_organization
+  exam_codes: [bcs]
+  subject_codes: [general-knowledge]
+  languages: [en]
+  geographic_relevance: [global, BD]
+  licensing_notes: 'Not reviewed. Publicly viewable does not mean reusable: rights unknown. Link and cite
+    only until permission is confirmed.'
+- slug: ten-minute-school
+  name: 10 Minute School
+  organization: 10 Minute School
+  base_url: https://10minuteschool.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [ssc, hsc, ielts]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: shikho
+  name: Shikho
+  organization: Shikho Technologies Bangladesh
+  base_url: https://shikho.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: udvash-unmesh
+  name: Udvash-Unmesh
+  organization: Udvash-Unmesh Academic and Admission Care
+  base_url: https://udvash-unmesh.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [hsc, du-admission, buet-admission, mbbs-admission]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: satt-academy
+  name: Satt Academy
+  organization: Satt Academy
+  base_url: https://www.sattacademy.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [bcs, ssc, hsc]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: live-mcq
+  name: Live MCQ
+  organization: CrackTech Limited
+  base_url: https://livemcq.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [bcs, bangladesh-bank-recruitment, ntrca]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+  notes: No official website was confirmed by research on 2026-12-11; the domain comes from the developer's
+    published contact address (contact@livemcq.com). Treat as unverified.
+- slug: apars-classroom
+  name: Apar's Classroom
+  organization: Apar's Classroom
+  base_url: https://www.apars.shop/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [hsc, du-admission]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+  notes: The main website domain could not be confirmed on 2026-12-11. apars.shop is the platform's own
+    shop (its footer names Apar's Classroom).
+- slug: mentors
+  name: Mentors'
+  organization: Mentors' (Mentors Education)
+  base_url: https://mentors.com.bd/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [ielts, du-admission, bup-admission]
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: rokomari
+  name: Rokomari
+  organization: Rokomari.com (online bookshop)
+  base_url: https://www.rokomari.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  languages: [bn, en]
+  country: BD
+  geographic_relevance: [BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+  notes: 'Bookshop: relevant only for book metadata research.'
+- slug: save-my-exams
+  name: Save My Exams
+  organization: Save My Exams Ltd
+  base_url: https://www.savemyexams.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [igcse, a-level, o-level]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global, BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.
+- slug: physics-and-maths-tutor
+  name: Physics & Maths Tutor
+  organization: Physics & Maths Tutor
+  base_url: https://www.physicsandmathstutor.com/
+  source_type: commercial_educational_provider
+  category: commercial_platform
+  authority: commercial
+  exam_codes: [igcse, a-level]
+  languages: [en]
+  country: GB
+  geographic_relevance: [global, BD]
+  is_potential_licensing_partner: true
+  licensing_notes: Commercial platform registered for competitor research and as a potential licensing
+    partner only. Proprietary content is never crawled or reproduced; any use requires a written licence.

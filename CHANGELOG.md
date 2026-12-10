@@ -70,3 +70,17 @@ All notable changes are recorded here. The format follows
   not leak into the official entrypoint that sources it.
 - `scripts/doctor.ps1` no longer reports false failures when a tool's
   output is truncated.
+
+## [Unreleased] — Phase 1.2: resource discovery
+- Source registry v2 with 120 candidate sources and a dated link-check report.
+- Discovery engine (sitemap, feed, direct URL, bounded HTML links, GitHub, Hugging Face, manual, CSV/JSON import) with SSRF, robots.txt, redirect, size and rate controls.
+- Rule-based classification, deduplication, change detection, snapshots, run history.
+- Deny-by-default rights with evidence, four-eyes grants, expiry and quarantine.
+- PostgreSQL job queue and opt-in scheduler; authenticated local-only admin API; operator CLI; CSV/JSON export.
+- Public sources/taxonomy API; **public resource visibility tightened** to approved + public display permitted.
+- Flutter resource explorer (en/bn). Migration 0002.
+- CI: discovery CLI smoke test and offline benchmark steps.
+
+### Fixed — Phase 1.2 CI run (2026-12-11)
+- Live API integration test expected a public seed resource; under the tightened visibility policy none is public, so it now asserts an empty public list and checks `/api/v1/sources`.
+- Resources widget test tapped a filter chip that starts off-screen on phones; it now scrolls it into view first.

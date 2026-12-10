@@ -5,12 +5,13 @@ built for learners in Bangladesh first, in English and Bangla (with Banglish
 input planned). It has a Flutter app for Android, iOS and Windows and a
 FastAPI backend.
 
-> **Status: Phase 1.1 (project foundation).** The backend, database, exam and
-> resource registries, AI provider abstraction and data-pipeline foundations
-> are in place and tested. The Flutter app passes `flutter analyze`, but its
-> tests and builds have not run yet: the development machine's Smart App
-> Control blocks Flutter's engine binaries, and CI has not run because the
-> repository has not been pushed. Nothing here is production-ready. See
+> **Status: Phase 1.2 (resource discovery) implemented and CI-verified on its
+> feature branch (PR #2, not yet merged).** The backend, database, registries,
+> metadata-only resource discovery, rights workflow and the Flutter resource
+> explorer are in place. CI (backend, flutter incl. Android/Windows/iOS
+> builds, docker) is green on commit `0500a88`; dependency-review cannot run
+> because the repository's dependency graph is disabled. No resource is
+> approved or public yet. Nothing here is production-ready. See
 > [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ExamPilot AI is an independent project. It is not affiliated with, endorsed
@@ -22,15 +23,16 @@ an official score.
 
 | Area | State |
 |---|---|
-| REST API: `/`, `/health`, `/ready`, `/api/v1/version`, `/api/v1/exams`, `/api/v1/resources` (paginated, filtered) | Implemented and tested |
+| REST API: `/`, `/health`, `/ready`, `/api/v1/version`, `/api/v1/exams`, `/api/v1/resources`, `/api/v1/sources` (paginated, filtered; resources only when approved with display rights) | Implemented and tested |
 | PostgreSQL 17 schema with Alembic migrations (exams, versions, sections, subjects, topics, sources, licences, resource records, acquisitions, verification records) | Implemented and tested |
 | Exam registry: IELTS Academic, IELTS General Training, BRACU, NSU, AIUB, IUB, EWU, UIU | IELTS format partly verified from ielts.org; university formats deliberately **not** filled in (unverified) |
-| Resource source registry: 21 sources, link checker, importer | Implemented; no content downloaded |
+| Resource source registry: 120 sources, link checker, importer | Implemented; no content downloaded |
+| Metadata-only discovery (sitemap, HTML index, GitHub, Hugging Face, OpenSLR, CSV/JSON import), classification, duplicate detection, rights workflow, admin API and scheduler (both off by default), CLI | Implemented and tested; live run recorded in [docs/RESOURCE_DISCOVERY_TEST_REPORT.md](docs/RESOURCE_DISCOVERY_TEST_REPORT.md) |
 | Licensing workflow: nothing is approved without verified rights (enforced in code **and** by a database constraint) | Implemented and tested |
 | AI provider abstraction (text, structured output, STT, TTS, embeddings, pronunciation) | Interfaces and a test-only mock; **no real provider connected** |
-| Flutter app (8 screens, English/Bangla, light/dark, adaptive navigation) | `flutter analyze` clean (Flutter 3.50.2). **Tests and builds not run here**: Windows Smart App Control blocks the Flutter engine's unsigned binaries on the development machine; CI runs them |
-| Docker image + compose stack | Written. **Not run here** (Docker not installed); verified by CI once pushed |
-| GitHub Actions CI | Written. **Has not run yet** (the repository has not been pushed) |
+| Flutter app (English/Bangla, light/dark, adaptive navigation, resource explorer) | `flutter analyze` clean; 49 tests and Android/Windows/iOS (unsigned) builds pass in CI. Not runnable on the development machine (Smart App Control) |
+| Docker image + compose stack | Smoke test passes in CI; not run locally (Docker not installed) |
+| GitHub Actions CI | backend, flutter, docker green on `0500a88`; dependency-review fails (dependency graph disabled in repository settings) |
 
 ## Repository layout
 
@@ -102,6 +104,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -Integration    # pyte
 Latest local results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Documentation
+- Phase 1.2 (resource discovery): [implementation](docs/PHASE_1_2_IMPLEMENTATION.md), [verification](docs/PHASE_1_2_VERIFICATION.md), [source directory](docs/SOURCE_DIRECTORY.md), [security](docs/RESOURCE_SECURITY.md), [API](docs/RESOURCE_API_REFERENCE.md).
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and

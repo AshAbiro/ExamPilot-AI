@@ -10,6 +10,10 @@ import '../../features/exams/presentation/exams_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/practice/presentation/practice_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
+import '../../features/resources/presentation/resource_detail_screen.dart';
+import '../../features/resources/presentation/resources_screen.dart';
+import '../../features/resources/presentation/source_detail_screen.dart';
+import '../../features/resources/presentation/sources_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../shared/widgets/not_found_screen.dart';
 import 'routes.dart';
@@ -69,6 +73,33 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.home}) {
       GoRoute(
         path: AppRoutes.serverStatus,
         builder: (context, state) => const ServerStatusScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resources,
+        builder: (context, state) => const ResourcesScreen(),
+        routes: <RouteBase>[
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => ResourceDetailScreen(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.sources,
+        builder: (context, state) => const SourcesScreen(),
+        routes: <RouteBase>[
+          GoRoute(
+            path: ':slug',
+            builder: (context, state) => SourceDetailScreen(slug: state.pathParameters['slug']!),
+            routes: <RouteBase>[
+              GoRoute(
+                path: 'resources',
+                builder: (context, state) =>
+                    ResourcesScreen(sourceSlug: state.pathParameters['slug']),
+              ),
+            ],
+          ),
+        ],
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

@@ -24,14 +24,18 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
 from app.models.enums import (
     AcquisitionAttemptStatus,
     AcquisitionStatus,
+    ConfidenceLevel,
     ContentLanguage,
+    CrawlPolicy,
+    DiscoveryFrequency,
+    DiscoveryMethod,
     LicenseCategory,
     LicenseStatus,
     LinkCheckStatus,
@@ -39,6 +43,9 @@ from app.models.enums import (
     RecordOrigin,
     ResourceCategory,
     ReviewStatus,
+    RobotsStatus,
+    SourceAuthority,
+    SourceCategory,
     SourceType,
 )
 from app.models.exam import SLUG_PATTERN, Exam, ExamVersion, Subject
@@ -61,6 +68,34 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint(
             "rate_limit_per_minute IS NULL OR rate_limit_per_minute BETWEEN 1 AND 600",
             name="rate_limit_range",
+        ),
+        # Phase 1.2: automated discovery needs a permissive crawl policy and is
+        # never possible for a suspended source.
+        CheckConstraint(
+            "NOT discovery_enabled OR (crawl_policy <> 'none' AND suspended_at IS NULL)",
+            name="discovery_requires_policy",
+        ),
+        CheckConstraint(
+            "NOT discovery_enabled OR metadata_collection_status NOT IN ('not_allowed', 'expired')",
+            name="discovery_requires_metadata_permission",
+        ),
+        CheckConstraint("consecutive_failures >= 0", name="consecutive_failures_non_negative"),
+        CheckConstraint(
+            "successful_checks >= 0 AND total_checks >= successful_checks",
+            name="check_counters_consistent",
+        ),
+        CheckConstraint(
+            "canonical_url IS NULL OR canonical_url ~ '^https://'", name="canonical_url_https"
+        ),
+        CheckConstraint(
+            "suspended_at IS NULL OR length(btrim(suspension_reason)) > 0",
+            name="suspension_requires_reason",
+        ),
+        Index("ix_sources_exam_codes", "exam_codes", postgresql_using="gin"),
+        Index(
+            "ix_sources_next_check_at",
+            "next_check_at",
+            postgresql_where=text("discovery_enabled"),
         ),
     )
 
@@ -96,6 +131,101 @@ class Source(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     record_origin: Mapped[RecordOrigin] = mapped_column(
         str_enum(RecordOrigin, "source_record_origin")
     )
+
+    # ---- Phase 1.2: source directory metadata --------------------------------
+    canonical_url: Mapped[str | None] = mapped_column(String(500))
+    category: Mapped[SourceCategory] = mapped_column(
+        str_enum(SourceCategory, "source_category"),
+        default=SourceCategory.OTHER,
+        server_default=SourceCategory.OTHER.value,
+        index=True,
+    )
+    authority_level: Mapped[SourceAuthority] = mapped_column(
+        str_enum(SourceAuthority, "source_authority_level"),
+        default=SourceAuthority.UNKNOWN,
+        server_default=SourceAuthority.UNKNOWN.value,
+    )
+    # Codes from data_pipeline/taxonomy (exam and subject taxonomies).
+    exam_codes: Mapped[list[str]] = mapped_column(
+        ARRAY(String(80)), server_default=text("'{}'::varchar[]")
+    )
+    subject_codes: Mapped[list[str]] = mapped_column(
+        ARRAY(String(80)), server_default=text("'{}'::varchar[]")
+    )
+    geographic_relevance: Mapped[list[str]] = mapped_column(
+        ARRAY(String(20)), server_default=text("'{}'::varchar[]")
+    )
+    description: Mapped[str | None] = mapped_column(Text)
+    licensing_url: Mapped[str | None] = mapped_column(String(1000))
+    review_notes: Mapped[str | None] = mapped_column(Text)
+
+    # ---- Phase 1.2: rights (deny by default) ---------------------------------
+    license_verification_status: Mapped[LicenseStatus] = mapped_column(
+        str_enum(LicenseStatus, "source_license_verification_status"),
+        default=LicenseStatus.UNKNOWN,
+        server_default=LicenseStatus.UNKNOWN.value,
+    )
+    metadata_collection_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "source_metadata_collection_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    commercial_use_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "source_commercial_use_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    redistribution_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "source_redistribution_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    ai_training_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "source_ai_training_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    requires_manual_approval: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+    # ---- Phase 1.2: discovery configuration ----------------------------------
+    crawl_policy: Mapped[CrawlPolicy] = mapped_column(
+        str_enum(CrawlPolicy, "source_crawl_policy"),
+        default=CrawlPolicy.NONE,
+        server_default=CrawlPolicy.NONE.value,
+    )
+    approved_domains: Mapped[list[str]] = mapped_column(
+        ARRAY(String(253)), server_default=text("'{}'::varchar[]")
+    )
+    discovery_methods: Mapped[list[str]] = mapped_column(
+        ARRAY(String(40)), server_default=text("'{}'::varchar[]")
+    )
+    # Validated adapter configuration (data_pipeline.discovery.config).
+    discovery_config: Mapped[dict[str, object]] = mapped_column(
+        JSONB, server_default=text("'{}'::jsonb")
+    )
+    # Scheduled discovery is opt-in per source and never set by registry imports.
+    discovery_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    discovery_frequency: Mapped[DiscoveryFrequency] = mapped_column(
+        str_enum(DiscoveryFrequency, "source_discovery_frequency"),
+        default=DiscoveryFrequency.MANUAL,
+        server_default=DiscoveryFrequency.MANUAL.value,
+    )
+    robots_status: Mapped[RobotsStatus] = mapped_column(
+        str_enum(RobotsStatus, "source_robots_status"),
+        default=RobotsStatus.UNKNOWN,
+        server_default=RobotsStatus.UNKNOWN.value,
+    )
+    robots_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspension_reason: Mapped[str | None] = mapped_column(Text)
+
+    # ---- Phase 1.2: health -------------------------------------------------------
+    last_attempted_check_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_successful_check_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_check_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consecutive_failures: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    total_checks: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    successful_checks: Mapped[int] = mapped_column(Integer, server_default=text("0"))
 
     resources: Mapped[list[ResourceRecord]] = relationship(back_populates="source")
 
@@ -160,6 +290,32 @@ class ResourceRecord(UUIDPrimaryKeyMixin, TimestampMixin, Base):
             "content_checksum",
             unique=True,
             postgresql_where=text("content_checksum IS NOT NULL"),
+        ),
+        # Phase 1.2: one record per source-specific external identifier
+        # (e.g. "github:owner/repo", "huggingface:dataset/id").
+        Index(
+            "uq_resource_records_external_id",
+            "external_id",
+            unique=True,
+            postgresql_where=text("external_id IS NOT NULL"),
+        ),
+        Index("ix_resource_records_exam_codes", "exam_codes", postgresql_using="gin"),
+        Index("ix_resource_records_subject_codes", "subject_codes", postgresql_using="gin"),
+        Index("ix_resource_records_source_last_seen", "source_id", "last_seen_at"),
+        CheckConstraint(
+            "http_status IS NULL OR http_status BETWEEN 100 AND 599", name="http_status_range"
+        ),
+        CheckConstraint(
+            "title_fingerprint IS NULL OR title_fingerprint ~ '^[0-9a-f]{64}$'",
+            name="title_fingerprint_sha256",
+        ),
+        CheckConstraint(
+            "metadata_fingerprint IS NULL OR metadata_fingerprint ~ '^[0-9a-f]{64}$'",
+            name="metadata_fingerprint_sha256",
+        ),
+        CheckConstraint(
+            "possible_duplicate_of_id IS NULL OR possible_duplicate_of_id <> id",
+            name="not_duplicate_of_itself",
         ),
     )
 
@@ -227,6 +383,75 @@ class ResourceRecord(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     record_origin: Mapped[RecordOrigin] = mapped_column(
         str_enum(RecordOrigin, "resource_record_origin")
     )
+
+    # ---- Phase 1.2: discovery provenance (metadata only, never content) ------
+    description: Mapped[str | None] = mapped_column(Text)
+    discovered_url: Mapped[str | None] = mapped_column(String(2000))
+    final_url: Mapped[str | None] = mapped_column(String(2000))
+    external_id: Mapped[str | None] = mapped_column(String(300))
+    discovery_method: Mapped[DiscoveryMethod | None] = mapped_column(
+        str_enum(DiscoveryMethod, "resource_discovery_method")
+    )
+    first_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    missing_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("discovery_runs.id", ondelete="SET NULL"), index=True
+    )
+    http_status: Mapped[int | None] = mapped_column(Integer)
+    http_etag: Mapped[str | None] = mapped_column(String(300))
+    http_last_modified: Mapped[str | None] = mapped_column(String(100))
+    content_type: Mapped[str | None] = mapped_column(String(200))
+    declared_license: Mapped[str | None] = mapped_column(String(200))
+    title_fingerprint: Mapped[str | None] = mapped_column(String(64), index=True)
+    metadata_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    possible_duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("resource_records.id", ondelete="SET NULL"), index=True
+    )
+    exam_codes: Mapped[list[str]] = mapped_column(
+        ARRAY(String(80)), server_default=text("'{}'::varchar[]")
+    )
+    subject_codes: Mapped[list[str]] = mapped_column(
+        ARRAY(String(80)), server_default=text("'{}'::varchar[]")
+    )
+    classification_confidence: Mapped[ConfidenceLevel] = mapped_column(
+        str_enum(ConfidenceLevel, "resource_classification_confidence"),
+        default=ConfidenceLevel.NONE,
+        server_default=ConfidenceLevel.NONE.value,
+    )
+
+    # ---- Phase 1.2: remaining usage rights (deny by default) -----------------
+    metadata_discovery_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_metadata_discovery_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    download_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_download_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    internal_processing_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_internal_processing_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    storage_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_storage_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    derivative_works_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_derivative_works_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    public_display_status: Mapped[PermissionStatus] = mapped_column(
+        str_enum(PermissionStatus, "resource_public_display_status"),
+        default=PermissionStatus.UNKNOWN,
+        server_default=PermissionStatus.UNKNOWN.value,
+    )
+    rights_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     source: Mapped[Source] = relationship(back_populates="resources")
     exam: Mapped[Exam | None] = relationship()

@@ -6,12 +6,13 @@ import uuid
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.enums import (
     ContentLanguage,
     LicenseStatus,
+    PermissionStatus,
     ResourceCategory,
     ReviewStatus,
 )
@@ -27,6 +28,16 @@ class ResourceFilters:
     category: ResourceCategory | None = None
     verification_status: ReviewStatus | None = None
     license_status: LicenseStatus | None = None
+    # Phase 1.2
+    query: str | None = None
+    subject_code: str | None = None
+    organization: str | None = None
+
+
+def like_pattern(text: str) -> str:
+    """Escape LIKE wildcards so user input is matched literally."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 class ResourceRepository:
@@ -34,12 +45,40 @@ class ResourceRepository:
         self._session = session
 
     def _filtered(
-        self, filters: ResourceFilters, visible: Collection[ReviewStatus]
+        self,
+        filters: ResourceFilters,
+        visible: Collection[ReviewStatus],
+        display: Collection[PermissionStatus] | None,
     ) -> Select[ResourceRecord]:
         stmt = select(ResourceRecord).where(ResourceRecord.verification_status.in_(list(visible)))
+        if display is not None:
+            stmt = stmt.where(ResourceRecord.public_display_status.in_(list(display)))
         if filters.exam_slug is not None:
             stmt = stmt.where(
-                ResourceRecord.exam_id.in_(select(Exam.id).where(Exam.slug == filters.exam_slug))
+                or_(
+                    ResourceRecord.exam_id.in_(
+                        select(Exam.id).where(Exam.slug == filters.exam_slug)
+                    ),
+                    ResourceRecord.exam_codes.contains([filters.exam_slug]),
+                )
+            )
+        if filters.subject_code is not None:
+            stmt = stmt.where(ResourceRecord.subject_codes.contains([filters.subject_code]))
+        if filters.query:
+            pattern = like_pattern(filters.query)
+            stmt = stmt.where(
+                or_(
+                    ResourceRecord.title.ilike(pattern, escape="\\"),
+                    ResourceRecord.description.ilike(pattern, escape="\\"),
+                )
+            )
+        if filters.organization is not None:
+            stmt = stmt.where(
+                ResourceRecord.source_id.in_(
+                    select(Source.id).where(
+                        Source.organization.ilike(like_pattern(filters.organization), escape="\\")
+                    )
+                )
             )
         if filters.source_slug is not None:
             stmt = stmt.where(
@@ -62,10 +101,11 @@ class ResourceRepository:
         filters: ResourceFilters,
         *,
         visible: Collection[ReviewStatus],
+        display: Collection[PermissionStatus] | None = None,
         offset: int,
         limit: int,
     ) -> tuple[Sequence[ResourceRecord], int]:
-        base = self._filtered(filters, visible)
+        base = self._filtered(filters, visible, display)
         total = self._session.scalar(select(func.count()).select_from(base.subquery())) or 0
         rows = self._session.scalars(
             base.options(joinedload(ResourceRecord.source), joinedload(ResourceRecord.exam))
@@ -76,14 +116,21 @@ class ResourceRepository:
         return rows, total
 
     def get(
-        self, resource_id: uuid.UUID, *, visible: Collection[ReviewStatus]
+        self,
+        resource_id: uuid.UUID,
+        *,
+        visible: Collection[ReviewStatus],
+        display: Collection[PermissionStatus] | None = None,
     ) -> ResourceRecord | None:
+        conditions = [
+            ResourceRecord.id == resource_id,
+            ResourceRecord.verification_status.in_(list(visible)),
+        ]
+        if display is not None:
+            conditions.append(ResourceRecord.public_display_status.in_(list(display)))
         stmt = (
             select(ResourceRecord)
-            .where(
-                ResourceRecord.id == resource_id,
-                ResourceRecord.verification_status.in_(list(visible)),
-            )
+            .where(*conditions)
             .options(
                 joinedload(ResourceRecord.source),
                 joinedload(ResourceRecord.exam),
