@@ -14,6 +14,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Request, status
 
+from app.api.admin.content import router as content_router
 from app.api.admin.deps import Operator, Reviewer, Viewer
 from app.api.deps import PageParamsDep, SessionDep, SettingsDep
 from app.core.errors import PolicyViolationError
@@ -542,3 +543,6 @@ def list_acquisition_jobs(
     if resource_id is not None:
         stmt = stmt.where(AcquisitionJob.resource_id == resource_id)
     return [AcquisitionJobOut.model_validate(j) for j in session.scalars(stmt).all()]
+
+
+router.include_router(content_router)

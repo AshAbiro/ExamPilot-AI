@@ -388,3 +388,30 @@ class ProficiencyLevel(StrEnum):
 class StudyLanguage(StrEnum):
     EN = "en"
     BN = "bn"
+
+
+class PracticeContentOrigin(StrEnum):
+    """Where practice content came from. Shown to learners; never presented as official."""
+
+    ORIGINAL = "original"  # written for ExamPilot by its own authors
+    LICENSED_RESOURCE = "licensed_resource"  # derived from an approved, eligible resource
+    AI_GENERATED = "ai_generated"  # produced by a model, then reviewed by a person
+
+
+class ContentStatus(StrEnum):
+    DRAFT = "draft"
+    PENDING_REVIEW = "pending_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    RETIRED = "retired"
+
+
+class QuestionType(StrEnum):
+    MULTIPLE_CHOICE = "multiple_choice"
+    MULTIPLE_SELECT = "multiple_select"
+    TRUE_FALSE_NOT_GIVEN = "true_false_not_given"
+    YES_NO_NOT_GIVEN = "yes_no_not_given"
+    SHORT_ANSWER = "short_answer"
+    SENTENCE_COMPLETION = "sentence_completion"
+    MATCHING = "matching"
+    NUMERIC = "numeric"

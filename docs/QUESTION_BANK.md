@@ -1,0 +1,102 @@
+# Question bank (Phase 1.5, part 1)
+
+The question bank stores practice questions, their answer keys and
+explanations, and the reading passages they belong to. Nothing in it reaches
+learners until a second person has reviewed it.
+
+Code: `backend/app/models/content.py`, `backend/app/services/question_service.py`,
+`backend/app/services/answer_rules.py`, `backend/app/api/admin/content.py`.
+Migration: `0005`.
+
+## What is stored
+
+| Table | Holds |
+|---|---|
+| `passages` | Reading passages: title, body, language, origin, provenance, review state |
+| `questions` | Prompt, type, answer key (`answer_spec`), explanation, difficulty 1–5, points, exam/subject/topic, optional passage, origin, provenance, review state, version |
+| `question_options` | Choice or matching options: key (`A`–`Z`, digits), text, position |
+
+### Origin and provenance
+
+Every item records where it came from (`origin`):
+
+- `original`: written by the team.
+- `licensed_resource`: derived from a resource in the registry. It must name
+  that resource (`source_resource_id`), and can only be approved while the
+  resource is eligible for the public question bank: approved, licence
+  verified, and redistribution and commercial use both `allowed`. Unknown
+  rights never qualify. See `services/resource_policy.py`.
+- `ai_generated`: must record the model and prompt version, still needs a
+  human reviewer, and must be labelled as AI-generated wherever it is shown.
+
+ExamPilot questions are practice material. They are not official exam
+questions, and they must never be presented as official.
+
+## Review workflow
+
+```
+draft ──submit──▶ pending_review ──approve──▶ approved ──retire──▶ retired
+  ▲                    │
+  └──── edit ◀── rejected (needs a reason)
+```
+
+- Only `draft` and `rejected` items can be edited. Editing makes the editor
+  the author, so they cannot approve their own change.
+- **Four-eyes rule**: the reviewer must not be the author. This is enforced
+  in the service and by the database (`approved_requires_independent_review`).
+- Approval also needs an explanation (`approved_requires_explanation`), a
+  valid answer key, eligible rights for resource-derived content, and an
+  approved passage when the question has one.
+- **Versions**: an approved question is changed with *revise*. That creates
+  a new draft version that supersedes it. The old version stays approved and
+  in use until the new one is approved, then it is retired. Each version has
+  at most one successor.
+
+## Answer keys and scoring
+
+`answer_spec` is validated when the question is saved:
+
+| Type | Answer key | Scoring |
+|---|---|---|
+| `multiple_choice` | `{"correct": ["B"]}` | exact |
+| `multiple_select` | `{"correct": ["A", "C"]}` | all or nothing |
+| `true_false_not_given` | `{"correct": "not_given"}` | exact |
+| `yes_no_not_given` | `{"correct": "yes"}` | exact |
+| `short_answer`, `sentence_completion` | `{"accepted": ["urban trees"], "max_words": 3}` | ignores case, spacing and punctuation; over the word limit scores zero |
+| `matching` | `{"pairs": {"1": "C", "2": "A"}}` | partial credit per item |
+| `numeric` | `{"value": "12.5", "tolerance": "0.05"}` | absolute tolerance |
+
+Scoring (`score_response`) always runs on the server. Malformed responses
+score zero; they never cause an error. Answer keys are only returned by the
+administrative API; learner-facing endpoints (Phase 1.10) must not return them
+before an answer is submitted.
+
+## Administrative API
+
+The administrative API is off by default, accepts local connections only, and
+needs a bearer token (see `docs/RESOURCE_API_REFERENCE.md`). Writing and reviewing
+need the `reviewer` role; reading needs `viewer`.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/v1/admin/questions` | List; filter by `status`, `origin`, `exam`, `passage_id` |
+| `GET /api/v1/admin/questions/{id}` | One question with options and answer key |
+| `POST /api/v1/admin/questions` | Create a draft |
+| `PUT /api/v1/admin/questions/{id}` | Edit a draft or rejected question |
+| `POST /api/v1/admin/questions/{id}/submit` | Send for review |
+| `POST /api/v1/admin/questions/{id}/review` | `{"approve": true\|false, "notes": "..."}` |
+| `POST /api/v1/admin/questions/{id}/revise` | New draft version of an approved question |
+| `POST /api/v1/admin/questions/{id}/retire` | Withdraw an approved question |
+| `GET /api/v1/admin/passages`, `GET /api/v1/admin/passages/{id}` | List and read passages |
+| `POST /api/v1/admin/passages` | Create a passage (starts in `pending_review`) |
+| `POST /api/v1/admin/passages/{id}/review` | Approve or reject a passage |
+
+## Not done yet
+
+- The bank is empty. No questions are bundled, and none will be copied from
+  unlicensed sources.
+- AI question generation (Phase 1.6) needs an authorised AI provider and
+  budget.
+- Keyword and semantic retrieval over the knowledge base (the rest of
+  Phase 1.5).
+- Learner-facing practice and exam endpoints (Phase 1.10).

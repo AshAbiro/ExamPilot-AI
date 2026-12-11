@@ -11,12 +11,13 @@ Active branch: `feature/complete-exampilot`
 | 1.2 | Resource discovery & rights | CI VERIFIED (Closed) | `464 passed, 4 skipped` pytest, `4` live HTTP passed, `ruff`/`pyright` clean, CI `0500a88` green (`backend`, `flutter`, `docker`); `c91fd3f` docs updated |
 | 1.3 | Resource acquisition | CI VERIFIED (`15df850`, PR #3); recovery fixes locally verified | Rights-gated safe downloader (no auto-redirects, per-hop URL policy, size/decompression caps, content sniffing), checksummed storage with quarantine, admin upload/acquire endpoints, migration `0003`; 484 passed / 4 skipped, ruff + pyright strict clean; stale/crashed jobs recovered, refusal audits persisted (mutation-checked) |
 | 1.4 | Preprocessing | IN PROGRESS | Extractors (text, Markdown, HTML, PDF, DOCX, CSV/JSON, audio metadata), normalisation, segmentation, incremental processing implemented and tested; OCR and transcription are hooks only (no provider authorised) |
-| 1.9 (backend) | Learner accounts and authentication | LOCALLY VERIFIED (CI pending) | Register/login/refresh rotation with replay detection/logout/password change/export/delete, lockout, rate limit, profile onboarding fields; migration `0004`; 23 new tests. Flutter screens and e-mail reset not started (no e-mail service) |
-| 1.5–1.8, 1.10–1.20 | Knowledge base through Release | NOT STARTED | Tracked in `REQUIREMENTS_TRACEABILITY_MATRIX.md` |
+| 1.9 (backend) | Learner accounts and authentication | CI VERIFIED (`b4e4f94`, PR #3) | Register/login/refresh rotation with replay detection/logout/password change/export/delete, lockout, rate limit, profile onboarding fields; migration `0004`; 23 new tests. Flutter screens and e-mail reset not started (no e-mail service) |
+| 1.5 (part 1) | Question bank | LOCALLY VERIFIED (CI pending) | Passages, questions, options, answer keys for 8 question types, server-side scoring, four-eyes review (service + DB constraint), rights gate for resource-derived content, AI provenance, versioning; admin API; migration `0005`; 73 new tests. Bank is empty; retrieval not started |
+| 1.5 (retrieval), 1.6–1.8, 1.10–1.20 | Retrieval through Release | NOT STARTED | Tracked in `REQUIREMENTS_TRACEABILITY_MATRIX.md` |
 
 ## Readiness Dimensions (Current Baseline)
 
-1. **Implementation completeness**: Phase 1.2 complete; Phase 1.3 implemented (CI pending); Phase 1.4 in progress; Phases 1.5–1.20 not started.
+1. **Implementation completeness**: Phase 1.2 complete; Phase 1.3 CI verified; Phase 1.4 in progress; Phase 1.9 backend CI verified; Phase 1.5 question bank implemented (retrieval not started); other phases not started.
 2. **Local verification completeness**: Python lint/types/tests/integration verified locally (`2026-12-11`). Local Flutter/Docker blocked by environment (no Flutter/Docker installed, Smart App Control ON, 2.7 GB free disk).
 3. **CI verification completeness**: `backend`, `flutter`, `docker` green on `0500a88` (PR #2). `dependency-review` blocked by GitHub repository setting (dependency graph disabled).
 4. **Educational content availability**: 120 sources, 337 discovered metadata records, 0 human-approved external resources (by design — requires human legal review).

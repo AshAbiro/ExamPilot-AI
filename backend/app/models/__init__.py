@@ -8,6 +8,7 @@ from app.models.acquisition import (
     ProcessingJob,
     ResourceArtifact,
 )
+from app.models.content import Passage, Question, QuestionOption
 from app.models.discovery import (
     AdminApiToken,
     ChangeEvent,
@@ -40,9 +41,12 @@ __all__ = [
     "ExamSection",
     "ExamVersion",
     "LicenseEvidence",
+    "Passage",
     "PermissionChange",
     "ProcessedDocument",
     "ProcessingJob",
+    "Question",
+    "QuestionOption",
     "ResourceAcquisition",
     "ResourceArtifact",
     "ResourceClassification",
