@@ -1,20 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:student_app/core/routing/routes.dart';
 
 import '../support/fake_http.dart';
 import '../support/fixtures.dart';
 import '../support/practice_fixtures.dart';
+import '../support/sign_in.dart';
 import '../support/test_app.dart';
-
-Future<void> signIn(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-  await tester.pumpAndSettle();
-  await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'learner@example.org');
-  await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'correct horse battery');
-  await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-  await tester.pumpAndSettle();
-}
 
 void main() {
   testWidgets('signing in shows the learner and their attempts', (tester) async {

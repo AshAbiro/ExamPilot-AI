@@ -12,6 +12,8 @@ abstract final class AppRoutes {
   static const String signIn = '/sign-in';
 
   static String attempt(String id) => '$practice/attempts/${Uri.encodeComponent(id)}';
+  static const String writing = '$practice/writing';
+  static String writingResponse(String id) => '$writing/${Uri.encodeComponent(id)}';
   static String examDetail(String slug) => '$exams/${Uri.encodeComponent(slug)}';
   static String resourceDetail(String id) => '$resources/${Uri.encodeComponent(id)}';
   static String sourceDetail(String slug) => '$sources/${Uri.encodeComponent(slug)}';

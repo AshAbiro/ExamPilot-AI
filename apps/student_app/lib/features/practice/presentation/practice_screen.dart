@@ -49,6 +49,16 @@ class PracticeScreen extends ConsumerWidget {
                 Text(l10n.practiceSignedInAs(session.displayName)),
                 SectionHeader(l10n.practiceStartTitle),
                 const _StartForm(),
+                SectionHeader(l10n.writingTitle),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.edit_note_outlined),
+                    title: Text(l10n.writingOpenAction),
+                    subtitle: Text(l10n.writingEntryBody),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.writing),
+                  ),
+                ),
                 SectionHeader(l10n.practiceHistoryTitle),
                 const _History(),
               ],

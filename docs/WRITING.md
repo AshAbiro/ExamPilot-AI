@@ -65,6 +65,18 @@ Code: `backend/app/services/writing_service.py`,
 `backend/app/api/v1/writing.py`, `backend/app/api/admin/writing.py`,
 migration `0008`.
 
+## App
+
+Practice has a "Writing practice" entry, which shows the learner's responses
+and the approved tasks. In a task's editor, the learner sees the task's
+targets and a live word count (the same rule as the server). They can save a
+draft, delete it, or submit it after confirming. A submitted response is
+read-only. Its feedback, when given, shows the reviewer's estimated band (if
+any), the overall comment, comments under each heading, and the
+estimate notice.
+
+Code: `apps/student_app/lib/features/writing/*`.
+
 ## Not done yet
 
 - AI feedback. This needs an authorised provider and an evaluation against
