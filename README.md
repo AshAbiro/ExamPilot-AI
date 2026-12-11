@@ -105,6 +105,7 @@ Latest local results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Documentation
 - Phase 1.2 (resource discovery): [implementation](docs/PHASE_1_2_IMPLEMENTATION.md), [verification](docs/PHASE_1_2_VERIFICATION.md), [source directory](docs/SOURCE_DIRECTORY.md), [security](docs/RESOURCE_SECURITY.md), [API](docs/RESOURCE_API_REFERENCE.md).
+- Phase 1.3–1.4 (acquisition and preprocessing): [acquisition and processing](docs/RESOURCE_ACQUISITION_AND_PROCESSING.md), [completion status](docs/PROJECT_COMPLETION_STATUS.md), [checkpoint](docs/IMPLEMENTATION_CHECKPOINT.md).
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and
