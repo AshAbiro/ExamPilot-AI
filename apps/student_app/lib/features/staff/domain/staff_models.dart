@@ -144,3 +144,31 @@ class StaffLearner {
 
   bool get isDisabled => status == 'disabled';
 }
+
+/// A submitted writing response as reviewers see it: no learner identity.
+class StaffWritingItem {
+  const StaffWritingItem({
+    required this.id,
+    required this.taskTitle,
+    required this.taskPrompt,
+    required this.body,
+    required this.wordCount,
+  });
+
+  factory StaffWritingItem.fromReader(JsonReader r) {
+    final task = r.object('task');
+    return StaffWritingItem(
+      id: r.string('id'),
+      taskTitle: task.string('title'),
+      taskPrompt: task.string('prompt'),
+      body: r.string('body'),
+      wordCount: r.integer('word_count'),
+    );
+  }
+
+  final String id;
+  final String taskTitle;
+  final String taskPrompt;
+  final String body;
+  final int wordCount;
+}

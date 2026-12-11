@@ -429,5 +429,18 @@
   "staffDisable": "নিষ্ক্রিয় করুন",
   "staffEnable": "সক্রিয় করুন",
   "staffDisableTitle": "{email} নিষ্ক্রিয় করবেন? তাঁকে সব জায়গা থেকে সাইন আউট করা হবে।",
-  "staffEnableTitle": "{email} সক্রিয় করবেন?"
+  "staffEnableTitle": "{email} সক্রিয় করবেন?",
+  "staffWritingTab": "লেখা",
+  "staffWritingNeedsReviewer": "শিক্ষার্থীদের লেখা পড়া ও মতামত দেওয়ার জন্য reviewer ভূমিকা লাগে।",
+  "staffWritingEmptyTitle": "পর্যালোচনার মতো কোনো লেখা নেই",
+  "staffWritingEmptyBody": "কোনো জমা দেওয়া উত্তর মতামতের অপেক্ষায় নেই।",
+  "staffGiveFeedback": "মতামত দিন",
+  "staffFeedbackTitle": "আপনার মতামত",
+  "staffFeedbackOverall": "সার্বিক মতামত",
+  "staffFeedbackOptional": "{criterion} (ঐচ্ছিক)",
+  "staffFeedbackBand": "আনুমানিক ব্যান্ড (ঐচ্ছিক)",
+  "staffFeedbackNoBand": "ব্যান্ড নেই",
+  "staffFeedbackBandNote": "আপনার দেওয়া ব্যান্ড আপনার নিজের অনুমান। শিক্ষার্থী এটি অনুমান হিসেবেই দেখবেন, অফিশিয়াল IELTS স্কোর হিসেবে নয়।",
+  "staffFeedbackSend": "মতামত পাঠান",
+  "staffFeedbackSent": "মতামত পাঠানো হয়েছে"
 }

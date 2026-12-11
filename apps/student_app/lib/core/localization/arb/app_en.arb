@@ -480,5 +480,19 @@
   "staffDisableTitle": "Disable {email}? They are signed out everywhere.",
   "@staffDisableTitle": {"placeholders": {"email": {"type": "String"}}},
   "staffEnableTitle": "Enable {email}?",
-  "@staffEnableTitle": {"placeholders": {"email": {"type": "String"}}}
+  "@staffEnableTitle": {"placeholders": {"email": {"type": "String"}}},
+  "staffWritingTab": "Writing",
+  "staffWritingNeedsReviewer": "Reading learners' writing and giving feedback needs the reviewer role.",
+  "staffWritingEmptyTitle": "No writing to review",
+  "staffWritingEmptyBody": "No submitted responses are waiting for feedback.",
+  "staffGiveFeedback": "Give feedback",
+  "staffFeedbackTitle": "Your feedback",
+  "staffFeedbackOverall": "Overall feedback",
+  "staffFeedbackOptional": "{criterion} (optional)",
+  "@staffFeedbackOptional": {"placeholders": {"criterion": {"type": "String"}}},
+  "staffFeedbackBand": "Estimated band (optional)",
+  "staffFeedbackNoBand": "No band",
+  "staffFeedbackBandNote": "A band you give is your own estimate. The learner sees it labelled as an estimate, not an official IELTS score.",
+  "staffFeedbackSend": "Send feedback",
+  "staffFeedbackSent": "Feedback sent"
 }

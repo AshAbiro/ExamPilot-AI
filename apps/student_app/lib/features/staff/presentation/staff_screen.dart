@@ -29,7 +29,7 @@ class StaffScreen extends ConsumerWidget {
       );
     }
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.staffTitle),
@@ -40,8 +40,10 @@ class StaffScreen extends ConsumerWidget {
             ),
           ],
           bottom: TabBar(
+            isScrollable: true,
             tabs: <Widget>[
               Tab(text: l10n.staffReviewTab),
+              Tab(text: l10n.staffWritingTab),
               Tab(text: l10n.staffAnalyticsTab),
               Tab(text: l10n.staffLearnersTab),
             ],
@@ -58,6 +60,7 @@ class StaffScreen extends ConsumerWidget {
               child: TabBarView(
                 children: <Widget>[
                   _ReviewTab(identity: session.identity),
+                  _WritingTab(identity: session.identity),
                   const _AnalyticsTab(),
                   _LearnersTab(identity: session.identity),
                 ],
@@ -339,6 +342,198 @@ class _QuestionReviewCardState extends ConsumerState<_QuestionReviewCard> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------------- writing
+
+class _WritingTab extends ConsumerWidget {
+  const _WritingTab({required this.identity});
+
+  final StaffIdentity identity;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    if (!identity.atLeast('reviewer')) {
+      return MessageView(
+        icon: Icons.lock_outline,
+        title: l10n.staffWritingTab,
+        body: l10n.staffWritingNeedsReviewer,
+      );
+    }
+    return ref
+        .watch(staffWritingQueueProvider)
+        .when(
+          loading: () => const LoadingView(),
+          error: (error, stackTrace) =>
+              FailureView(error: error, onRetry: () => ref.invalidate(staffWritingQueueProvider)),
+          data: (page) => page.items.isEmpty
+              ? MessageView(
+                  icon: Icons.edit_note_outlined,
+                  title: l10n.staffWritingEmptyTitle,
+                  body: l10n.staffWritingEmptyBody,
+                )
+              : PageBody(
+                  children: <Widget>[
+                    for (final item in page.items)
+                      Card(
+                        margin: const EdgeInsets.only(top: AppSpacing.md),
+                        child: ListTile(
+                          title: Text(item.taskTitle),
+                          subtitle: Text(l10n.writingWordCount(item.wordCount)),
+                          trailing: TextButton(
+                            onPressed: () => unawaited(_open(context, ref, item)),
+                            child: Text(l10n.staffGiveFeedback),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+        );
+  }
+
+  Future<void> _open(BuildContext context, WidgetRef ref, StaffWritingItem item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = context.l10n.staffFeedbackSent;
+    final done = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute<bool>(builder: (_) => _FeedbackPage(item: item)));
+    if (!context.mounted) {
+      return;
+    }
+    if (done ?? false) {
+      messenger.showSnackBar(SnackBar(content: Text(sent)));
+      ref.invalidate(staffWritingQueueProvider);
+    }
+  }
+}
+
+/// Band choices: none, or 1 to 9 in half steps (the server's rule).
+final List<String> _bands = <String>[
+  for (var half = 2; half <= 18; half++) (half / 2).toStringAsFixed(1),
+];
+
+class _FeedbackPage extends ConsumerStatefulWidget {
+  const _FeedbackPage({required this.item});
+
+  final StaffWritingItem item;
+
+  @override
+  ConsumerState<_FeedbackPage> createState() => _FeedbackPageState();
+}
+
+class _FeedbackPageState extends ConsumerState<_FeedbackPage> {
+  final TextEditingController _overall = TextEditingController();
+  final Map<String, TextEditingController> _comments = <String, TextEditingController>{
+    for (final key in <String>['content', 'organisation', 'vocabulary', 'grammar'])
+      key: TextEditingController(),
+  };
+  String? _band;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _overall.dispose();
+    for (final controller in _comments.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String _criterion(String key) {
+    final l10n = context.l10n;
+    return switch (key) {
+      'content' => l10n.writingCriterionContent,
+      'organisation' => l10n.writingCriterionOrganisation,
+      'vocabulary' => l10n.writingCriterionVocabulary,
+      _ => l10n.writingCriterionGrammar,
+    };
+  }
+
+  Future<void> _send() async {
+    final session = ref.read(staffControllerProvider);
+    if (session == null) {
+      return;
+    }
+    setState(() => _busy = true);
+    final result = await ref
+        .read(staffRepositoryProvider)
+        .giveFeedback(
+          session.token,
+          widget.item.id,
+          overall: _overall.text.trim(),
+          comments: <String, String>{
+            for (final entry in _comments.entries)
+              if (entry.value.text.trim().isNotEmpty) entry.key: entry.value.text.trim(),
+          },
+          estimatedBand: _band,
+        );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _busy = false);
+    switch (result) {
+      case Success<Object?>():
+        Navigator.of(context).pop(true);
+      case Failure<Object?>(:final failure):
+        _showFailure(context, failure);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final item = widget.item;
+    return Scaffold(
+      appBar: AppBar(title: Text(item.taskTitle)),
+      body: PageBody(
+        children: <Widget>[
+          Text(item.taskPrompt, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.writingWordCount(item.wordCount), style: theme.textTheme.labelLarge),
+          SelectableText(item.body),
+          SectionHeader(l10n.staffFeedbackTitle),
+          TextField(
+            controller: _overall,
+            maxLength: 4000,
+            minLines: 3,
+            maxLines: 8,
+            decoration: InputDecoration(labelText: l10n.staffFeedbackOverall),
+            onChanged: (_) => setState(() {}),
+          ),
+          for (final entry in _comments.entries)
+            TextField(
+              controller: entry.value,
+              maxLength: 4000,
+              minLines: 1,
+              maxLines: 5,
+              decoration: InputDecoration(
+                labelText: l10n.staffFeedbackOptional(_criterion(entry.key)),
+              ),
+            ),
+          DropdownButtonFormField<String?>(
+            initialValue: _band,
+            decoration: InputDecoration(labelText: l10n.staffFeedbackBand),
+            items: <DropdownMenuItem<String?>>[
+              DropdownMenuItem<String?>(child: Text(l10n.staffFeedbackNoBand)),
+              for (final band in _bands) DropdownMenuItem<String?>(value: band, child: Text(band)),
+            ],
+            onChanged: (value) => setState(() => _band = value),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.staffFeedbackBandNote, style: theme.textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              onPressed: _busy || _overall.text.trim().isEmpty ? null : _send,
+              child: Text(l10n.staffFeedbackSend),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -181,12 +181,16 @@ void main() {
     );
     await _enterToken(tester);
 
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Analytics'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, 'Analytics'));
     await tester.pumpAndSettle();
     expect(find.text('Accuracy on submitted answers: 64.5%'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
 
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Learners'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(Tab, 'Learners'));
     await tester.pumpAndSettle();
     expect(find.textContaining('rumi@example.org · active · 3 submitted attempts'), findsOneWidget);
@@ -200,5 +204,79 @@ void main() {
     expect(disabled, <String, Object?>{'reason': 'Shared account'});
     expect(find.textContaining('rumi@example.org · disabled'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Enable'), findsOneWidget);
+  });
+
+  testWidgets('reviewers give writing feedback with an optional estimated band', (tester) async {
+    Map<String, Object?>? sent;
+    var queue = <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 'w-1',
+        'task': <String, Object?>{
+          'id': 'task-1',
+          'title': 'Public transport',
+          'prompt': 'Should cities make public transport free?',
+          'min_words': 250,
+          'suggested_minutes': 40,
+          'language': 'en',
+          'origin': 'original',
+        },
+        'body': 'Free transport reduces traffic.',
+        'word_count': 4,
+        'submitted_at': '2026-12-11T08:30:00Z',
+        'feedback': null,
+      },
+    ];
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.staff,
+      handler: (request) => switch (request.uri.path) {
+        '/api/v1/admin/me' => FakeResponse.json(200, <String, Object?>{
+          'name': 'editor',
+          'role': 'reviewer',
+        }),
+        '/api/v1/admin/questions' => FakeResponse.json(200, pageJson(<Map<String, Object?>>[])),
+        '/api/v1/admin/writing/submissions' => FakeResponse.json(200, pageJson(queue)),
+        '/api/v1/admin/writing/submissions/w-1/feedback' => () {
+          sent = requestBody(request);
+          queue = <Map<String, Object?>>[];
+          return FakeResponse.json(201, <String, Object?>{});
+        }(),
+        _ => throw StateError('Unexpected request to ${request.method} ${request.uri}'),
+      },
+    );
+    await _enterToken(tester);
+    await tester.tap(find.widgetWithText(Tab, 'Writing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Public transport'), findsOneWidget);
+    expect(find.text('4 words'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Give feedback'));
+    await tester.pumpAndSettle();
+    expect(find.text('Free transport reduces traffic.'), findsOneWidget);
+    final send = find.widgetWithText(FilledButton, 'Send feedback');
+    await tester.ensureVisible(send);
+    expect(tester.widget<FilledButton>(send).onPressed, isNull); // overall feedback is required
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Overall feedback'),
+      'Develop your ideas.',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Grammar (optional)'), 'Good control.');
+    final band = find.text('No band');
+    await tester.ensureVisible(band);
+    await tester.tap(band);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5.0').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+
+    expect(sent, <String, Object?>{
+      'overall': 'Develop your ideas.',
+      'comments': <String, Object?>{'grammar': 'Good control.'},
+      'estimated_band': '5.0',
+    });
+    expect(find.text('No writing to review'), findsOneWidget);
   });
 }

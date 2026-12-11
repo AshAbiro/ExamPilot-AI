@@ -67,4 +67,34 @@ class StaffRepository {
     body: <String, Object?>{'reason': reason},
     acceptStatus: const <int>{200},
   );
+
+  /// Submitted responses still waiting for feedback, oldest first.
+  Future<Result<PageResult<StaffWritingItem>>> writingQueue(String token) async {
+    final raw = await _api.getJson(
+      '/api/v1/admin/writing/submissions',
+      bearer: token,
+      query: <String, Object?>{'awaiting_feedback': true, 'page_size': pageSize},
+    );
+    return parseResult(
+      raw,
+      (json) => PageResult<StaffWritingItem>.fromJson(json, StaffWritingItem.fromReader),
+    );
+  }
+
+  Future<Result<Object?>> giveFeedback(
+    String token,
+    String id, {
+    required String overall,
+    required Map<String, String> comments,
+    String? estimatedBand,
+  }) => _api.postJson(
+    '/api/v1/admin/writing/submissions/${Uri.encodeComponent(id)}/feedback',
+    bearer: token,
+    body: <String, Object?>{
+      'overall': overall,
+      'comments': comments,
+      'estimated_band': ?estimatedBand,
+    },
+    acceptStatus: const <int>{201},
+  );
 }
