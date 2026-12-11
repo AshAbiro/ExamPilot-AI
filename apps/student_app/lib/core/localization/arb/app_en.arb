@@ -494,5 +494,22 @@
   "staffFeedbackNoBand": "No band",
   "staffFeedbackBandNote": "A band you give is your own estimate. The learner sees it labelled as an estimate, not an official IELTS score.",
   "staffFeedbackSend": "Send feedback",
-  "staffFeedbackSent": "Feedback sent"
+  "staffFeedbackSent": "Feedback sent",
+  "staffContentTab": "Content",
+  "staffContentOriginNote": "Content written here is recorded as original ExamPilot material and waits for another reviewer. Add content from licensed resources or AI drafts through the API, with its source.",
+  "staffNewPassage": "New passage",
+  "staffNewWritingTask": "New writing task",
+  "staffPendingPassages": "Passages awaiting review",
+  "staffPendingWritingTasks": "Writing tasks awaiting review",
+  "staffNothingPending": "Nothing is waiting.",
+  "staffRejectContentTitle": "Why is this rejected?",
+  "staffContentApproved": "Approved",
+  "staffContentRejected": "Rejected",
+  "staffContentCreated": "Sent for review",
+  "staffContentTitleLabel": "Title",
+  "staffPassageBodyLabel": "Passage text",
+  "staffTaskPromptLabel": "Task prompt",
+  "staffTaskMinWordsLabel": "Minimum words (optional)",
+  "staffTaskMinutesLabel": "Suggested minutes (optional)",
+  "staffSendForReview": "Send for review"
 }

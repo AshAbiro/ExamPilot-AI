@@ -442,5 +442,22 @@
   "staffFeedbackNoBand": "ব্যান্ড নেই",
   "staffFeedbackBandNote": "আপনার দেওয়া ব্যান্ড আপনার নিজের অনুমান। শিক্ষার্থী এটি অনুমান হিসেবেই দেখবেন, অফিশিয়াল IELTS স্কোর হিসেবে নয়।",
   "staffFeedbackSend": "মতামত পাঠান",
-  "staffFeedbackSent": "মতামত পাঠানো হয়েছে"
+  "staffFeedbackSent": "মতামত পাঠানো হয়েছে",
+  "staffContentTab": "বিষয়বস্তু",
+  "staffContentOriginNote": "এখানে লেখা বিষয়বস্তু ExamPilot-এর নিজস্ব মৌলিক উপকরণ হিসেবে রেকর্ড হয় এবং অন্য একজন পর্যালোচকের অপেক্ষায় থাকে। লাইসেন্সপ্রাপ্ত রিসোর্স বা এআই খসড়া থেকে বিষয়বস্তু উৎসসহ API দিয়ে যোগ করুন।",
+  "staffNewPassage": "নতুন অনুচ্ছেদ",
+  "staffNewWritingTask": "নতুন লেখার কাজ",
+  "staffPendingPassages": "পর্যালোচনার অপেক্ষায় অনুচ্ছেদ",
+  "staffPendingWritingTasks": "পর্যালোচনার অপেক্ষায় লেখার কাজ",
+  "staffNothingPending": "কিছুই অপেক্ষায় নেই।",
+  "staffRejectContentTitle": "এটি কেন বাতিল করা হচ্ছে?",
+  "staffContentApproved": "অনুমোদিত হয়েছে",
+  "staffContentRejected": "বাতিল হয়েছে",
+  "staffContentCreated": "পর্যালোচনায় পাঠানো হয়েছে",
+  "staffContentTitleLabel": "শিরোনাম",
+  "staffPassageBodyLabel": "অনুচ্ছেদের লেখা",
+  "staffTaskPromptLabel": "কাজের নির্দেশনা",
+  "staffTaskMinWordsLabel": "ন্যূনতম শব্দ (ঐচ্ছিক)",
+  "staffTaskMinutesLabel": "প্রস্তাবিত মিনিট (ঐচ্ছিক)",
+  "staffSendForReview": "পর্যালোচনায় পাঠান"
 }

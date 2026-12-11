@@ -279,4 +279,89 @@ void main() {
     });
     expect(find.text('No writing to review'), findsOneWidget);
   });
+
+  testWidgets('reviewers write a passage for review and approve a writing task', (tester) async {
+    Map<String, Object?>? created;
+    Map<String, Object?>? decision;
+    var passages = <Map<String, Object?>>[];
+    var tasks = <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 't-1',
+        'title': 'Public transport',
+        'prompt': 'Should cities make public transport free?',
+        'origin': 'original',
+        'created_by': 'alice',
+      },
+    ];
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.staff,
+      handler: (request) => switch ((request.method, request.uri.path)) {
+        (_, '/api/v1/admin/me') => FakeResponse.json(200, <String, Object?>{
+          'name': 'editor',
+          'role': 'reviewer',
+        }),
+        (_, '/api/v1/admin/questions') => FakeResponse.json(
+          200,
+          pageJson(<Map<String, Object?>>[]),
+        ),
+        ('GET', '/api/v1/admin/passages') => FakeResponse.json(200, pageJson(passages)),
+        ('POST', '/api/v1/admin/passages') => () {
+          created = requestBody(request);
+          passages = <Map<String, Object?>>[
+            <String, Object?>{
+              'id': 'p-1',
+              'title': 'Urban trees',
+              'body': 'Trees cool cities.',
+              'origin': 'original',
+              'created_by': 'editor',
+            },
+          ];
+          return FakeResponse.json(201, <String, Object?>{});
+        }(),
+        ('GET', '/api/v1/admin/writing/tasks') => FakeResponse.json(200, pageJson(tasks)),
+        ('POST', '/api/v1/admin/writing/tasks/t-1/review') => () {
+          decision = requestBody(request);
+          tasks = <Map<String, Object?>>[];
+          return FakeResponse.json(200, <String, Object?>{});
+        }(),
+        _ => throw StateError('Unexpected request to ${request.method} ${request.uri}'),
+      },
+    );
+    await _enterToken(tester);
+    final tab = find.widgetWithText(Tab, 'Content');
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing is waiting.'), findsOneWidget); // no passages yet
+    expect(find.text('Public transport'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve'));
+    await tester.pumpAndSettle();
+    expect(decision, <String, Object?>{'approve': true});
+    expect(find.text('Nothing is waiting.'), findsNWidgets(2));
+
+    await tester.pump(const Duration(seconds: 5)); // let the snack bar go
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'New passage'));
+    await tester.pumpAndSettle();
+    final send = find.widgetWithText(FilledButton, 'Send for review');
+    expect(tester.widget<FilledButton>(send).onPressed, isNull); // title and text required
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Urban trees');
+    await tester.enterText(find.widgetWithText(TextField, 'Passage text'), 'Trees cool cities.');
+    await tester.pump();
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+
+    expect(created, <String, Object?>{
+      'title': 'Urban trees',
+      'body': 'Trees cool cities.',
+      'language': 'en',
+      'origin': 'original',
+    });
+    expect(find.text('Urban trees'), findsOneWidget);
+    expect(find.text('Written by editor'), findsOneWidget);
+  });
 }

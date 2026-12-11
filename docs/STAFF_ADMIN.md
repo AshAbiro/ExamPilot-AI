@@ -50,6 +50,7 @@ enabled, the screen says so.
 |---|---|---|
 | Review | Pending questions with options, answer key, explanation and author (AI-drafted ones are labelled with the model). Approve, or reject with a written reason. The server still enforces the four-eyes rule. | Viewer reads; reviewer decides |
 | Writing | Submitted responses waiting for feedback, without learner identity. Overall feedback is required; per-criterion comments and an estimated band (1–9 in half steps) are optional. The band is labelled as the reviewer's estimate, not an official score. | Reviewer |
+| Content | Passages and writing tasks waiting for review, with approve or reject (reason required). Forms to write a new passage or writing task: these are recorded as `original` ExamPilot content and start in the review queue, so a different reviewer must approve them. Licensed or AI-drafted content still goes through the API with its provenance. | Viewer reads; reviewer writes and decides |
 | Analytics | The overview counts from real rows: learners, attempts, accuracy, questions by status. | Viewer |
 | Learners | Search, then disable or enable with a reason (3 to 500 characters). Disabling signs the learner out everywhere. | Admin |
 
@@ -58,7 +59,8 @@ checked again by the server. Tests: `apps/student_app/test/widget/staff_flow_tes
 
 ## Not done yet
 
-- Staff screens for passages, writing tasks, resource rights, the audit
-  trail and per-question statistics: these are API-only for now.
+- Writing questions in the app (eight answer-key formats), resource-rights
+  decisions, the audit trail and per-question statistics: these are API-only
+  for now.
 - Resource-rights decisions are recorded in their own history table
   (`permission_changes`), not in this audit trail.

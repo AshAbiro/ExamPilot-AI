@@ -97,4 +97,45 @@ class StaffRepository {
     },
     acceptStatus: const <int>{201},
   );
+
+  Future<Result<PageResult<StaffContentItem>>> pendingContent(
+    String token,
+    StaffContentKind kind,
+  ) async {
+    final raw = await _api.getJson(
+      kind.path,
+      bearer: token,
+      query: <String, Object?>{'status': 'pending_review', 'page_size': pageSize},
+    );
+    final parse = switch (kind) {
+      StaffContentKind.passage => StaffContentItem.passage,
+      StaffContentKind.writingTask => StaffContentItem.writingTask,
+    };
+    return parseResult(raw, (json) => PageResult<StaffContentItem>.fromJson(json, parse));
+  }
+
+  Future<Result<Object?>> reviewContent(
+    String token,
+    StaffContentKind kind,
+    String id, {
+    required bool approve,
+    String? notes,
+  }) => _api.postJson(
+    '${kind.path}/${Uri.encodeComponent(id)}/review',
+    bearer: token,
+    body: <String, Object?>{'approve': approve, 'notes': ?notes},
+    acceptStatus: const <int>{200},
+  );
+
+  /// Creates original ExamPilot content; it starts in the review queue.
+  Future<Result<Object?>> createContent(
+    String token,
+    StaffContentKind kind,
+    Map<String, Object?> body,
+  ) => _api.postJson(
+    kind.path,
+    bearer: token,
+    body: <String, Object?>{...body, 'origin': 'original'},
+    acceptStatus: const <int>{201},
+  );
 }

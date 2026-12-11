@@ -172,3 +172,47 @@ class StaffWritingItem {
   final String body;
   final int wordCount;
 }
+
+/// A passage or writing task waiting for review. [text] is the passage body
+/// or the task prompt.
+class StaffContentItem {
+  const StaffContentItem({
+    required this.id,
+    required this.title,
+    required this.text,
+    required this.origin,
+    required this.createdBy,
+  });
+
+  factory StaffContentItem.passage(JsonReader r) => StaffContentItem(
+    id: r.string('id'),
+    title: r.string('title'),
+    text: r.string('body'),
+    origin: r.string('origin'),
+    createdBy: r.string('created_by'),
+  );
+
+  factory StaffContentItem.writingTask(JsonReader r) => StaffContentItem(
+    id: r.string('id'),
+    title: r.string('title'),
+    text: r.string('prompt'),
+    origin: r.string('origin'),
+    createdBy: r.string('created_by'),
+  );
+
+  final String id;
+  final String title;
+  final String text;
+  final String origin;
+  final String createdBy;
+}
+
+/// Which kind of content a [StaffContentItem] is; selects the API paths.
+enum StaffContentKind {
+  passage('/api/v1/admin/passages'),
+  writingTask('/api/v1/admin/writing/tasks');
+
+  const StaffContentKind(this.path);
+
+  final String path;
+}

@@ -71,3 +71,9 @@ final staffLearnersProvider = FutureProvider.autoDispose.family<PageResult<Staff
 final staffWritingQueueProvider = FutureProvider.autoDispose<PageResult<StaffWritingItem>>(
   (ref) async => (await ref.watch(staffRepositoryProvider).writingQueue(_token(ref))).unwrap(),
 );
+
+final pendingContentProvider = FutureProvider.autoDispose
+    .family<PageResult<StaffContentItem>, StaffContentKind>(
+      (ref, kind) async =>
+          (await ref.watch(staffRepositoryProvider).pendingContent(_token(ref), kind)).unwrap(),
+    );

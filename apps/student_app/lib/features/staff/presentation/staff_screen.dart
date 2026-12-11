@@ -11,6 +11,8 @@ import '../../../shared/widgets/state_views.dart';
 import '../../practice/presentation/attempt_labels.dart';
 import '../application/staff_providers.dart';
 import '../domain/staff_models.dart';
+import 'staff_content_tab.dart';
+import 'staff_widgets.dart';
 
 /// Staff tools: the review queue, analytics and learner accounts. They use
 /// the administrative API, which is off by default and accepts connections
@@ -29,7 +31,7 @@ class StaffScreen extends ConsumerWidget {
       );
     }
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.staffTitle),
@@ -44,6 +46,7 @@ class StaffScreen extends ConsumerWidget {
             tabs: <Widget>[
               Tab(text: l10n.staffReviewTab),
               Tab(text: l10n.staffWritingTab),
+              Tab(text: l10n.staffContentTab),
               Tab(text: l10n.staffAnalyticsTab),
               Tab(text: l10n.staffLearnersTab),
             ],
@@ -61,6 +64,7 @@ class StaffScreen extends ConsumerWidget {
                 children: <Widget>[
                   _ReviewTab(identity: session.identity),
                   _WritingTab(identity: session.identity),
+                  StaffContentTab(identity: session.identity),
                   const _AnalyticsTab(),
                   _LearnersTab(identity: session.identity),
                 ],
@@ -72,15 +76,6 @@ class StaffScreen extends ConsumerWidget {
     );
   }
 }
-
-String _failureText(BuildContext context, Object error) {
-  final description = describeFailure(context, error);
-  return description.body ?? description.title;
-}
-
-void _showFailure(BuildContext context, AppFailure failure) =>
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(_failureText(context, failure))));
 
 class _TokenForm extends ConsumerStatefulWidget {
   const _TokenForm();
@@ -118,7 +113,7 @@ class _TokenFormState extends ConsumerState<_TokenForm> {
         null => null,
         // The administrative API is not mounted unless the server enables it.
         NotFoundFailure() => context.l10n.staffApiOff,
-        final AppFailure other => _failureText(context, other),
+        final AppFailure other => staffFailureText(context, other),
       };
     });
   }
@@ -152,59 +147,6 @@ class _TokenFormState extends ConsumerState<_TokenForm> {
     );
   }
 }
-
-/// Asks for a written reason. Pops with the text, or null on cancel. The
-/// dialog owns its controller, so it outlives the closing animation.
-class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog({required this.title, required this.label, required this.minLength});
-
-  final String title;
-  final String label;
-  final int minLength;
-
-  @override
-  State<_ReasonDialog> createState() => _ReasonDialogState();
-}
-
-class _ReasonDialogState extends State<_ReasonDialog> {
-  final TextEditingController _reason = TextEditingController();
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final valid = _reason.text.trim().length >= widget.minLength;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _reason,
-        maxLength: 500,
-        maxLines: 3,
-        decoration: InputDecoration(labelText: widget.label),
-        onChanged: (_) => setState(() {}),
-      ),
-      actions: <Widget>[
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
-        FilledButton(
-          onPressed: valid ? () => Navigator.of(context).pop(_reason.text.trim()) : null,
-          child: Text(l10n.staffConfirm),
-        ),
-      ],
-    );
-  }
-}
-
-Future<String?> _askReason(BuildContext context, {required String title, required int minLength}) =>
-    showDialog<String>(
-      context: context,
-      builder: (_) =>
-          _ReasonDialog(title: title, label: context.l10n.staffReasonLabel, minLength: minLength),
-    );
 
 // ------------------------------------------------------------------ review
 
@@ -261,7 +203,7 @@ class _QuestionReviewCardState extends ConsumerState<_QuestionReviewCard> {
     final l10n = context.l10n;
     String? notes;
     if (!approve) {
-      notes = await _askReason(context, title: l10n.staffRejectTitle, minLength: 1);
+      notes = await askStaffReason(context, title: l10n.staffRejectTitle, minLength: 1);
       if (!mounted) {
         return;
       }
@@ -290,7 +232,7 @@ class _QuestionReviewCardState extends ConsumerState<_QuestionReviewCard> {
           ..invalidate(pendingQuestionsProvider)
           ..invalidate(staffOverviewProvider);
       case Failure<Object?>(:final failure):
-        _showFailure(context, failure);
+        showStaffFailure(context, failure);
     }
   }
 
@@ -478,7 +420,7 @@ class _FeedbackPageState extends ConsumerState<_FeedbackPage> {
       case Success<Object?>():
         Navigator.of(context).pop(true);
       case Failure<Object?>(:final failure):
-        _showFailure(context, failure);
+        showStaffFailure(context, failure);
     }
   }
 
@@ -620,7 +562,7 @@ class _LearnersTabState extends ConsumerState<_LearnersTab> {
   Future<void> _toggle(StaffLearner learner) async {
     final l10n = context.l10n;
     final enable = learner.isDisabled;
-    final reason = await _askReason(
+    final reason = await askStaffReason(
       context,
       title: enable ? l10n.staffEnableTitle(learner.email) : l10n.staffDisableTitle(learner.email),
       minLength: 3,
@@ -644,7 +586,7 @@ class _LearnersTabState extends ConsumerState<_LearnersTab> {
           ..invalidate(staffLearnersProvider)
           ..invalidate(staffOverviewProvider);
       case Failure<Object?>(:final failure):
-        _showFailure(context, failure);
+        showStaffFailure(context, failure);
     }
   }
 
@@ -672,7 +614,7 @@ class _LearnersTabState extends ConsumerState<_LearnersTab> {
         const SizedBox(height: AppSpacing.md),
         ...learners.when(
           loading: () => <Widget>[const LoadingView()],
-          error: (error, stackTrace) => <Widget>[Text(_failureText(context, error))],
+          error: (error, stackTrace) => <Widget>[Text(staffFailureText(context, error))],
           data: (page) => page.items.isEmpty
               ? <Widget>[Text(l10n.staffNoLearners)]
               : <Widget>[
