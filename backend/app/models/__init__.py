@@ -1,5 +1,6 @@
 """SQLAlchemy models. Importing this package registers every table on ``Base.metadata``."""
 
+from app.models.account import User, UserProfile, UserSession
 from app.models.acquisition import (
     AcquisitionJob,
     DocumentSegment,
@@ -51,6 +52,9 @@ __all__ = [
     "Source",
     "Subject",
     "Topic",
+    "User",
+    "UserProfile",
+    "UserSession",
     "VerificationRecord",
     "exam_subjects",
 ]

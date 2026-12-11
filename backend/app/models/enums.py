@@ -365,3 +365,26 @@ class ContentOrigin(StrEnum):
     EXTRACTED = "extracted"
     AI_GENERATED = "ai_generated"
     HUMAN_AUTHORED = "human_authored"
+
+
+class UserRole(StrEnum):
+    """Learner-app account roles. Administrative work uses admin API tokens instead."""
+
+    LEARNER = "learner"
+
+
+class UserStatus(StrEnum):
+    ACTIVE = "active"
+    DISABLED = "disabled"  # an administrator blocked sign-in
+
+
+class ProficiencyLevel(StrEnum):
+    UNKNOWN = "unknown"
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+
+
+class StudyLanguage(StrEnum):
+    EN = "en"
+    BN = "bn"

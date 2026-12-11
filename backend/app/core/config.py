@@ -108,6 +108,18 @@ class Settings(BaseSettings):
     acquisition_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
     acquisition_read_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
 
+    # ---- Phase 1.9: learner accounts ----------------------------------------------
+    # HMAC key for access tokens. Required (>= 32 characters) in production; outside
+    # production a random per-process key is used when unset, so tokens do not
+    # survive a restart.
+    auth_token_secret: SecretStr | None = None
+    auth_access_token_minutes: int = Field(default=15, ge=1, le=120)
+    auth_refresh_token_days: int = Field(default=30, ge=1, le=180)
+    auth_max_failed_logins: int = Field(default=5, ge=3, le=20)
+    auth_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    # Per-client-address limit on sign-in and registration attempts (per process).
+    auth_rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
+
     @field_validator("cors_allow_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -136,6 +148,9 @@ class Settings(BaseSettings):
             problems.append("the mock AI provider is for automated tests only")
         if self.log_level == "DEBUG":
             problems.append("DEBUG logging is not allowed in production")
+        secret = self.auth_token_secret.get_secret_value() if self.auth_token_secret else ""
+        if len(secret) < 32:
+            problems.append("EXAMPILOT_AUTH_TOKEN_SECRET must be set to at least 32 characters")
         if self.admin_api_enabled and not self.admin_api_local_only:
             problems.append(
                 "the admin API may only be enabled in production in local-only mode "

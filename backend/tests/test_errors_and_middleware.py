@@ -124,6 +124,7 @@ def test_production_disables_docs_and_enables_hsts() -> None:
             environment="production",
             database_url="postgresql://app:Str0ng-Random-Value@db/exampilot",
             log_level="INFO",
+            auth_token_secret="s" * 40,
         )
     )
     with TestClient(app) as client:
