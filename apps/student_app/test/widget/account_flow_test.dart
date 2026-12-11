@@ -66,6 +66,8 @@ void main() {
     expect(patched, containsPair('daily_study_minutes', 30));
     expect(patched, containsPair('complete_onboarding', true));
     expect(find.text('Goals saved'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5)); // let the snackbar go away
+    await tester.pumpAndSettle();
 
     final delete = find.widgetWithText(OutlinedButton, 'Delete account');
     await tester.ensureVisible(delete);

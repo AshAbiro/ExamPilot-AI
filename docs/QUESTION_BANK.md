@@ -100,3 +100,32 @@ need the `reviewer` role; reading needs `viewer`.
 - Keyword and semantic retrieval over the knowledge base (the rest of
   Phase 1.5).
 - Learner-facing practice and exam endpoints (Phase 1.10).
+
+## AI-drafted questions (Phase 1.6)
+
+`POST /api/v1/admin/generation/questions` (reviewer role) asks the
+configured AI provider for a batch of draft questions. Body:
+`{"question_type", "count" (1–10), "exam_slug"?, "subject_slug"?,
+"topic_hint"?, "difficulty"?, "passage_id"?}`.
+
+- **Off by default.** With `EXAMPILOT_AI_PROVIDER=none`, the endpoint returns
+  503 with code `ai_unavailable`. Provider errors return 503 with code
+  `ai_failed`. No output is ever invented.
+- **Validation.** Each draft is checked exactly like an authored question:
+  answer-key shape, options, exam and subject. Invalid drafts are dropped,
+  and the response gives the reason for each one.
+- **De-duplication.** A draft whose prompt matches an existing question
+  (ignoring case and spacing) is dropped.
+- **Review gate.** Accepted drafts are stored as `ai_generated`, with the
+  provider, model and prompt version (`question-drafts-v1`), and go straight
+  to `pending_review`. The staff member who asked for them is recorded as
+  the author, so a different reviewer must approve each one.
+- **Grounding.** With `passage_id`, the passage must already be approved,
+  and the model is told to use only that text. Reviewers still check every
+  question.
+- **Audit and usage.** Every batch is recorded in the audit trail, and the
+  response reports token usage.
+
+Code: `backend/app/services/generation_service.py`,
+`backend/app/api/admin/generation.py`; tests: `test_generation.py`. They
+use the deterministic mock provider; no paid calls are made.
