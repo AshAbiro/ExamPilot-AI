@@ -17,6 +17,9 @@ class AttemptRepository {
     required String mode,
     required int questionCount,
     int? durationMinutes,
+    String? questionType,
+    String? subjectSlug,
+    bool reviewOnly = false,
   }) async {
     final raw = await _api.postJson(
       '/api/v1/attempts',
@@ -25,6 +28,9 @@ class AttemptRepository {
         'mode': mode,
         'question_count': questionCount,
         'duration_minutes': ?durationMinutes,
+        'question_type': ?questionType,
+        'subject_slug': ?subjectSlug,
+        if (reviewOnly) 'review_only': true,
       },
       acceptStatus: const <int>{201},
     );

@@ -23,13 +23,13 @@ RECENT_LIMIT: Final = 10
 _PERCENT = Decimal("0.1")
 
 
-def _percent(earned: Decimal | None, available: int | None) -> Decimal | None:
+def percent(earned: Decimal | None, available: int | None) -> Decimal | None:
     if not available or earned is None:
         return None
     return (Decimal(earned) * 100 / available).quantize(_PERCENT, rounding=ROUND_HALF_UP)
 
 
-def _aggregate(
+def aggregate(
     session: Session, user: User, *columns: Any, by_subject: bool = False
 ) -> list[tuple[Any, ...]]:
     """Rows of (*columns, earned points, available points, item count) over submitted items."""
@@ -60,7 +60,7 @@ def progress(session: Session, user: User) -> ProgressOut:
         .group_by(Attempt.status)
     ):
         counts[status] = count
-    total_earned, total_points, _ = _aggregate(session, user)[0]
+    total_earned, total_points, _ = aggregate(session, user)[0]
     answered = session.scalar(
         select(func.count())
         .select_from(AttemptItem)
@@ -71,23 +71,23 @@ def progress(session: Session, user: User) -> ProgressOut:
             AttemptItem.response.is_not(None),
         )
     )
-    type_rows = _aggregate(session, user, Question.question_type)
+    type_rows = aggregate(session, user, Question.question_type)
     by_type = [
         AccuracyRow(
             key=row[0].value,
             label=None,
             questions=row[3],
-            accuracy_percent=_percent(row[1], row[2]),
+            accuracy_percent=percent(row[1], row[2]),
         )
         for row in type_rows
     ]
-    subject_rows = _aggregate(session, user, Subject.slug, Subject.name, by_subject=True)
+    subject_rows = aggregate(session, user, Subject.slug, Subject.name, by_subject=True)
     by_subject = [
         AccuracyRow(
             key=row[0],
             label=row[1],
             questions=row[4],
-            accuracy_percent=_percent(row[2], row[3]),
+            accuracy_percent=percent(row[2], row[3]),
         )
         for row in subject_rows
     ]
@@ -98,7 +98,7 @@ def progress(session: Session, user: User) -> ProgressOut:
             submitted_at=a.submitted_at,
             score_points=a.score_points,
             max_points=a.max_points,
-            score_percent=_percent(a.score_points, a.max_points),
+            score_percent=percent(a.score_points, a.max_points),
         )
         for a in session.scalars(
             select(Attempt)
@@ -111,7 +111,7 @@ def progress(session: Session, user: User) -> ProgressOut:
         submitted_attempts=counts.get(AttemptStatus.SUBMITTED, 0),
         unfinished_attempts=counts.get(AttemptStatus.IN_PROGRESS, 0),
         answered_questions=answered or 0,
-        accuracy_percent=_percent(total_earned, total_points),
+        accuracy_percent=percent(total_earned, total_points),
         by_question_type=by_type,
         by_subject=by_subject,
         recent=recent,

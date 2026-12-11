@@ -30,9 +30,10 @@ from app.core.errors import ConflictError, InvalidInputError, NotFoundError
 from app.models.account import User
 from app.models.attempt import Attempt, AttemptItem
 from app.models.content import Question
-from app.models.enums import AttemptMode, AttemptStatus, ContentStatus
+from app.models.enums import AttemptMode, AttemptStatus, ContentStatus, QuestionType
 from app.models.exam import Exam, Subject
 from app.services.answer_rules import score_response
+from app.services.study_plan_service import due_review_ids
 
 TIMED_MODES: Final = frozenset({AttemptMode.TIMED, AttemptMode.MOCK})
 MAX_OPEN_ATTEMPTS: Final = 20
@@ -51,6 +52,8 @@ class AttemptRequest:
     subject_slug: str | None = None
     section_slug: str | None = None
     duration_minutes: int | None = None
+    question_type: QuestionType | None = None
+    review_only: bool = False
 
 
 def _check_request(data: AttemptRequest) -> None:
@@ -98,7 +101,17 @@ def start_attempt(
         query = query.where(Question.subject_id == subject_id)
     if data.section_slug is not None:
         query = query.where(Question.section_slug == data.section_slug)
-    chosen = list(session.scalars(query.order_by(func.random()).limit(data.question_count)))
+    if data.question_type is not None:
+        query = query.where(Question.question_type == data.question_type)
+    if data.review_only:
+        due = due_review_ids(session, user, now)
+        if not due:
+            raise ConflictError("No questions are due for review.", code="nothing_to_review")
+        rank = {question_id: i for i, question_id in enumerate(due)}
+        matches = list(session.scalars(query.where(Question.id.in_(due))))
+        chosen = sorted(matches, key=lambda q: rank[q.id])[: data.question_count]
+    else:
+        chosen = list(session.scalars(query.order_by(func.random()).limit(data.question_count)))
     if not chosen:
         raise ConflictError("No approved questions match these filters yet.")
     # Keep questions on the same passage together, in authoring order.

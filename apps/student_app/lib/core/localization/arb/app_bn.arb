@@ -291,5 +291,19 @@
   "questionTypeShortAnswer": "সংক্ষিপ্ত উত্তর",
   "questionTypeSentenceCompletion": "বাক্য সম্পূর্ণকরণ",
   "questionTypeMatching": "মিলকরণ",
-  "questionTypeNumeric": "সংখ্যাভিত্তিক"
+  "questionTypeNumeric": "সংখ্যাভিত্তিক",
+
+  "planTitle": "আপনার পরবর্তী ধাপ",
+  "planBasis": "শুধু আপনার জমা দেওয়া ফলাফল থেকে তৈরি।",
+  "planStreak": "{count, plural, =0{এখনও কোনো ধারাবাহিক অনুশীলন নেই} other{টানা {count} দিন অনুশীলন}}",
+  "planAnsweredToday": "{count, plural, =0{আজ কোনো প্রশ্নের উত্তর দেওয়া হয়নি} other{আজ {count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
+  "planDaysToExam": "{count, plural, =0{আজ আপনার পরীক্ষা} other{পরীক্ষার আর {count} দিন বাকি}}",
+  "planNextReview": "পরবর্তী পুনরালোচনা: {date}",
+  "planReviewTitle": "ভুলগুলো আবার দেখুন",
+  "planReviewBody": "{count, plural, other{{count}টি প্রশ্ন পুনরালোচনার জন্য প্রস্তুত।}}",
+  "planWeakTitle": "{area} অনুশীলন করুন",
+  "planWeakBody": "{count}টি প্রশ্নে {percent}% নির্ভুলতা।",
+  "planDiagnosticTitle": "একটি ডায়াগনস্টিক দিন",
+  "planDiagnosticBody": "{count}টি প্রশ্নের উত্তর দিন, যাতে পরিকল্পনা দেখাতে পারে কোথায় কাজ করতে হবে।",
+  "planStartAction": "শুরু করুন"
 }

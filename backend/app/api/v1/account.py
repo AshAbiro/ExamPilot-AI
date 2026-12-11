@@ -7,10 +7,11 @@ another learner's data.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from app.api.deps import SessionDep, SettingsDep
 from app.core.errors import AuthenticationError, InvalidInputError
@@ -29,7 +30,8 @@ from app.schemas.account import (
     UserOut,
 )
 from app.schemas.progress import ProgressOut
-from app.services import auth_service, profile_service, progress_service
+from app.schemas.study_plan import PlanRules, StudyPlanOut
+from app.services import auth_service, profile_service, progress_service, study_plan_service
 from app.services.auth_service import CurrentUser, IssuedTokens
 
 router = APIRouter(tags=["account"])
@@ -151,6 +153,23 @@ def logout_all(me: Me, session: SessionDep) -> Response:
 def get_progress(me: Me, session: SessionDep) -> ProgressOut:
     """Practice results from the learner's submitted attempts (not official scores)."""
     return progress_service.progress(session, me.user)
+
+
+@router.get("/me/study-plan", response_model=StudyPlanOut)
+def get_study_plan(
+    me: Me,
+    session: SessionDep,
+    utc_offset_minutes: Annotated[int, Query(ge=-720, le=840)] = 0,
+) -> StudyPlanOut:
+    """Mistake review, weak areas and next steps from the learner's submitted attempts."""
+    plan = study_plan_service.study_plan(session, me.user, utc_offset_minutes=utc_offset_minutes)
+    rules = PlanRules(
+        review_intervals_days=list(study_plan_service.REVIEW_INTERVALS_DAYS),
+        mastered_after_correct_in_a_row=study_plan_service.MASTERED_STREAK,
+        weak_min_questions=study_plan_service.WEAK_MIN_QUESTIONS,
+        weak_below_percent=study_plan_service.WEAK_BELOW_PERCENT,
+    )
+    return StudyPlanOut.model_validate({**asdict(plan), "rules": rules})
 
 
 @router.get("/me", response_model=MeResponse)

@@ -32,6 +32,10 @@ class AttemptCreate(BaseModel):
     subject_slug: Slug | None = None
     section_slug: Slug | None = None
     duration_minutes: Annotated[int | None, Field(ge=1, le=300)] = None
+    question_type: QuestionType | None = None
+    review_only: bool = Field(
+        default=False, description="Only questions due in the learner's mistake review."
+    )
 
 
 class AnswerRequest(BaseModel):

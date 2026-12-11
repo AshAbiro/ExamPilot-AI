@@ -319,5 +319,27 @@
   "questionTypeShortAnswer": "Short answer",
   "questionTypeSentenceCompletion": "Sentence completion",
   "questionTypeMatching": "Matching",
-  "questionTypeNumeric": "Numeric"
+  "questionTypeNumeric": "Numeric",
+
+  "planTitle": "Your next steps",
+  "planBasis": "Built only from your submitted results.",
+  "planStreak": "{count, plural, =0{No study streak yet} =1{1-day study streak} other{{count}-day study streak}}",
+  "@planStreak": {"placeholders": {"count": {"type": "int"}}},
+  "planAnsweredToday": "{count, plural, =0{No questions answered today} =1{1 question answered today} other{{count} questions answered today}}",
+  "@planAnsweredToday": {"placeholders": {"count": {"type": "int"}}},
+  "planDaysToExam": "{count, plural, =0{Your exam is today} =1{1 day until your exam} other{{count} days until your exam}}",
+  "@planDaysToExam": {"placeholders": {"count": {"type": "int"}}},
+  "planNextReview": "Next review: {date}",
+  "@planNextReview": {"placeholders": {"date": {"type": "String"}}},
+  "planReviewTitle": "Review your mistakes",
+  "planReviewBody": "{count, plural, =1{1 question is due for review.} other{{count} questions are due for review.}}",
+  "@planReviewBody": {"placeholders": {"count": {"type": "int"}}},
+  "planWeakTitle": "Practise {area}",
+  "@planWeakTitle": {"placeholders": {"area": {"type": "String"}}},
+  "planWeakBody": "{percent}% accuracy over {count} questions.",
+  "@planWeakBody": {"placeholders": {"percent": {"type": "String"}, "count": {"type": "int"}}},
+  "planDiagnosticTitle": "Take a diagnostic",
+  "planDiagnosticBody": "Answer {count} questions so your plan can show what to work on.",
+  "@planDiagnosticBody": {"placeholders": {"count": {"type": "int"}}},
+  "planStartAction": "Start"
 }

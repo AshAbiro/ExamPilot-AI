@@ -118,13 +118,47 @@ void main() {
   });
 
   testWidgets('progress shows server-computed results after sign-in', (tester) async {
+    Map<String, Object?>? started;
     await pumpTestApp(
       tester,
       initialLocation: AppRoutes.progress,
-      handler: (request) => switch (request.uri.path) {
-        '/api/v1/auth/login' => FakeResponse.json(200, tokenJson()),
-        '/api/v1/attempts' => FakeResponse.json(200, pageJson(<Map<String, Object?>>[])),
-        '/api/v1/me/progress' => FakeResponse.json(200, <String, Object?>{
+      handler: (request) => switch ((request.method, request.uri.path)) {
+        (_, '/api/v1/auth/login') => FakeResponse.json(200, tokenJson()),
+        ('POST', '/api/v1/attempts') => () {
+          started = requestBody(request);
+          return FakeResponse.json(201, attemptJson());
+        }(),
+        (_, '/api/v1/attempts/attempt-1') => FakeResponse.json(200, attemptJson()),
+        (_, '/api/v1/attempts') => FakeResponse.json(200, pageJson(<Map<String, Object?>>[])),
+        (_, '/api/v1/me/study-plan') => FakeResponse.json(200, <String, Object?>{
+          'review_due': 1,
+          'review_scheduled': 1,
+          'next_review_at': null,
+          'answered_today': 2,
+          'streak_days': 2,
+          'days_to_exam': null,
+          'weak_areas': <Object?>[],
+          'recommendations': <Object?>[
+            <String, Object?>{
+              'kind': 'review',
+              'question_count': 1,
+              'key': null,
+              'label': null,
+              'accuracy_percent': null,
+              'questions': null,
+            },
+            <String, Object?>{
+              'kind': 'weak_question_type',
+              'question_count': 10,
+              'key': 'multiple_choice',
+              'label': null,
+              'accuracy_percent': '20.0',
+              'questions': 5,
+            },
+          ],
+          'rules': <String, Object?>{},
+        }),
+        (_, '/api/v1/me/progress') => FakeResponse.json(200, <String, Object?>{
           'submitted_attempts': 1,
           'unfinished_attempts': 0,
           'answered_questions': 2,
@@ -152,5 +186,20 @@ void main() {
     expect(find.text('Accuracy: 60.0%'), findsOneWidget);
     expect(find.text('Matching'), findsOneWidget);
     expect(find.text('50.0%'), findsOneWidget);
+
+    expect(find.text('2-day study streak'), findsOneWidget);
+    expect(find.text('Review your mistakes'), findsOneWidget);
+    expect(find.text('1 question is due for review.'), findsOneWidget);
+    expect(find.text('Practise Multiple choice'), findsOneWidget);
+    expect(find.text('20.0% accuracy over 5 questions.'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Start').first);
+    await tester.tap(find.text('Start').first);
+    await tester.pumpAndSettle();
+    expect(started, <String, Object?>{
+      'mode': 'practice',
+      'question_count': 1,
+      'review_only': true,
+    });
   });
 }

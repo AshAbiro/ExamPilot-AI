@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/errors/failures.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/tokens.dart';
@@ -10,8 +9,8 @@ import '../../../shared/widgets/page_body.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../../account/application/auth_controller.dart';
 import '../application/practice_providers.dart';
-import '../domain/attempt.dart';
 import 'attempt_labels.dart';
+import 'start_attempt.dart';
 
 /// Start practice, timed, mock or diagnostic attempts and see past ones.
 /// Questions come only from the reviewed question bank on the server.
@@ -75,27 +74,15 @@ class _StartFormState extends ConsumerState<_StartForm> {
 
   Future<void> _start() async {
     setState(() => _busy = true);
-    final repository = ref.read(attemptRepositoryProvider);
-    final result = await ref
-        .read(authControllerProvider.notifier)
-        .authorized(
-          (token) => repository.start(
-            token,
-            mode: _mode,
-            questionCount: _count.round(),
-            durationMinutes: _timed ? _minutes.round() : null,
-          ),
-        );
-    if (!mounted) {
-      return;
-    }
-    setState(() => _busy = false);
-    switch (result) {
-      case Success<AttemptDetail>(:final value):
-        ref.invalidate(attemptListProvider);
-        await context.push(AppRoutes.attempt(value.summary.id));
-      case Failure<AttemptDetail>(:final failure):
-        _showFailure(context, failure);
+    await startAndOpenAttempt(
+      context,
+      ref,
+      mode: _mode,
+      questionCount: _count.round(),
+      durationMinutes: _timed ? _minutes.round() : null,
+    );
+    if (mounted) {
+      setState(() => _busy = false);
     }
   }
 
@@ -189,10 +176,4 @@ class _History extends ConsumerWidget {
       },
     );
   }
-}
-
-void _showFailure(BuildContext context, AppFailure failure) {
-  final description = describeFailure(context, failure);
-  ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(description.body ?? description.title)));
 }

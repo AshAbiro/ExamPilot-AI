@@ -55,7 +55,7 @@ matching questions. See [answer keys and scoring](QUESTION_BANK.md#answer-keys-a
 
 | Method and path | Purpose |
 |---|---|
-| `POST /api/v1/attempts` | Start: `{"mode", "question_count", "exam_slug"?, "subject_slug"?, "section_slug"?, "duration_minutes"?}` |
+| `POST /api/v1/attempts` | Start: `{"mode", "question_count", "exam_slug"?, "subject_slug"?, "section_slug"?, "question_type"?, "duration_minutes"?, "review_only"?}` |
 | `GET /api/v1/attempts` | The learner's attempts, newest first (paged) |
 | `GET /api/v1/attempts/{id}` | One attempt with passages, items and any revealed feedback |
 | `PUT /api/v1/attempts/{id}/items/{position}` | Save an answer: `{"response": ...}`; `null` clears it |
@@ -98,6 +98,42 @@ When nothing has been submitted, the accuracy fields are `null` and the
 lists are empty. The app's Progress tab shows these figures, and shows an
 empty state until there is a real result.
 
+## Study plan
+
+`GET /api/v1/me/study-plan?utc_offset_minutes=360` builds a plan from the
+learner's submitted attempts only. Nothing in it is estimated. The response
+includes the rules it used (`rules`), so the app can explain each suggestion.
+
+- **Mistake review.** A question enters review when the learner scores less
+  than full marks on it. An unanswered question in a submitted attempt
+  counts as a miss. The question is due straight away. After each full-marks
+  answer, the next review is 1 day later, then 3 days later. Three full-marks
+  answers in a row take it out of review, and any miss puts it back to the
+  start. Retired or replaced questions leave the review.
+- **Review attempts.** `POST /api/v1/attempts` with `"review_only": true`
+  serves only the questions that are due, most overdue first. If none are
+  due, the server returns 409 with code `nothing_to_review`.
+- **Weak areas.** A question type or subject is flagged when it has at least
+  5 scored questions and accuracy below 60%. Each flagged area becomes a
+  suggestion to practise it, using the `question_type` or `subject_slug`
+  filter.
+- **Streak and today.** The streak counts consecutive days, in the
+  learner's local time (from the offset the app sends), that have at least
+  one answered question in a submitted attempt. It ends today, or yesterday
+  if nothing has been answered yet today.
+- **Days to exam.** Counted from the target exam date in the learner's
+  profile, if one is set.
+- **New learners.** A learner with no submitted attempts is offered a
+  diagnostic.
+
+These thresholds are ExamPilot's own scheduling choices. They are not a
+claim about any exam or any official method. The app shows the plan at the
+top of the Progress tab, and each suggestion has a Start button that starts
+a real attempt.
+
+Code: `backend/app/services/study_plan_service.py`,
+`apps/student_app/lib/features/progress/*`.
+
 ## Privacy
 
 Attempts are included in `GET /api/v1/me/export` and are deleted with the
@@ -111,4 +147,4 @@ account.
   sources, and must be labelled as estimates.
 - Section structure, audio playback rules and per-section timing for IELTS
   (Phases 1.11–1.14).
-- Analytics and adaptive selection based on attempt history (Phases 1.17–1.18).
+- Staff analytics (Phase 1.18).
