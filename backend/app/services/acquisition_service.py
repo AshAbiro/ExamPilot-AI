@@ -24,6 +24,7 @@ from app.models.enums import (
     ReviewStatus,
 )
 from app.models.resource import ResourceAcquisition, ResourceRecord, Source
+from app.services.job_recovery import record_unexpected_job_error, recover_stale_jobs
 from data_pipeline.acquisition.downloader import (
     AcquisitionDownloadResult,
     AcquisitionRequest,
@@ -292,7 +293,9 @@ def _record_rights_block(
         )
     )
     resource.acquisition_status = AcquisitionStatus.BLOCKED
-    session.flush()
+    # A refusal is itself an auditable event: commit it so the error response
+    # (which rolls back the request's session) does not erase the record.
+    session.commit()
     raise PolicyViolationError("Acquisition blocked: " + "; ".join(blockers) + ".")
 
 
@@ -784,7 +787,11 @@ def drain_acquisition_jobs(
     worker_id: str,
     limit: int = 10,
     fetcher_factory: Callable[[Callable[[], bool]], SafeAcquisitionFetcher] | None = None,
+    stale_after: timedelta = timedelta(minutes=30),
 ) -> int:
+    with factory() as recovery:
+        recover_stale_jobs(recovery, AcquisitionJob, now=datetime.now(UTC), stale_after=stale_after)
+        recovery.commit()
     executed = 0
     for _ in range(limit):
         now = datetime.now(UTC)
@@ -840,5 +847,7 @@ def drain_acquisition_jobs(
                     err_job.finished_at = datetime.now(UTC)
                     err_job.last_error = str(exc)
                 err_session.commit()
+        except Exception as exc:  # noqa: BLE001 - any crash must not strand the job as RUNNING
+            record_unexpected_job_error(factory, AcquisitionJob, job_id, exc)
         executed += 1
     return executed

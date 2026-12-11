@@ -9,7 +9,7 @@ Active branch: `feature/complete-exampilot`
 |---|---|---|---|
 | 1.1 | Project foundation | CI VERIFIED | `4210c95`, `docs/TEST_REPORT.md` |
 | 1.2 | Resource discovery & rights | CI VERIFIED (Closed) | `464 passed, 4 skipped` pytest, `4` live HTTP passed, `ruff`/`pyright` clean, CI `0500a88` green (`backend`, `flutter`, `docker`); `c91fd3f` docs updated |
-| 1.3 | Resource acquisition | LOCALLY VERIFIED (CI pending) | Rights-gated safe downloader (no auto-redirects, per-hop URL policy, size/decompression caps, content sniffing), checksummed storage with quarantine, admin upload/acquire endpoints, migration `0003`; 480 passed / 4 skipped, ruff + pyright strict clean |
+| 1.3 | Resource acquisition | CI VERIFIED (`15df850`, PR #3); recovery fixes locally verified | Rights-gated safe downloader (no auto-redirects, per-hop URL policy, size/decompression caps, content sniffing), checksummed storage with quarantine, admin upload/acquire endpoints, migration `0003`; 484 passed / 4 skipped, ruff + pyright strict clean; stale/crashed jobs recovered, refusal audits persisted (mutation-checked) |
 | 1.4 | Preprocessing | IN PROGRESS | Extractors (text, Markdown, HTML, PDF, DOCX, CSV/JSON, audio metadata), normalisation, segmentation, incremental processing implemented and tested; OCR and transcription are hooks only (no provider authorised) |
 | 1.5–1.20 | Knowledge base through Release | NOT STARTED | Tracked in `REQUIREMENTS_TRACEABILITY_MATRIX.md` |
 

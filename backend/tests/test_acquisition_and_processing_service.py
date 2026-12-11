@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -16,12 +17,19 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_session
 from app.core.errors import PolicyViolationError
 from app.main import create_app
-from app.models.acquisition import DocumentSegment, ProcessedDocument, ResourceArtifact
+from app.models.acquisition import (
+    AcquisitionJob,
+    DocumentSegment,
+    ProcessedDocument,
+    ProcessingJob,
+    ResourceArtifact,
+)
 from app.models.enums import (
     AcquisitionAttemptStatus,
     AcquisitionStatus,
     AdminRole,
     EvidenceType,
+    JobStatus,
     LicenseStatus,
     PermissionKind,
     PermissionStatus,
@@ -29,7 +37,13 @@ from app.models.enums import (
     ReviewStatus,
 )
 from app.models.resource import ResourceAcquisition, ResourceLicense, ResourceRecord
-from app.services import acquisition_service, admin_auth, processing_service, rights_service
+from app.services import (
+    acquisition_service,
+    admin_auth,
+    job_recovery,
+    processing_service,
+    rights_service,
+)
 from app.services.resource_policy import apply_review_decision
 from data_pipeline.acquisition.downloader import SafeAcquisitionFetcher
 from data_pipeline.acquisition.policy import AcquisitionPolicy
@@ -330,3 +344,138 @@ def test_acquisition_job_queue_enqueue_and_cancel(seeded_session: Session) -> No
     job = acquisition_service.enqueue_acquisition(seeded_session, resource, requested_by="op1")
     cancelled = acquisition_service.cancel_acquisition_job(seeded_session, job.id)
     assert cancelled.status.value == "cancelled"
+
+
+def test_rights_block_audit_survives_the_failed_request(
+    seeded_session: Session, tmp_path: Path
+) -> None:
+    factory = session_factory_for(seeded_session)
+    resource_id = seeded_session.scalars(select(ResourceRecord.id)).first()
+    assert resource_id is not None
+    settings = make_settings(storage_root=tmp_path)
+
+    with factory() as request_session:
+        with pytest.raises(PolicyViolationError, match="Acquisition blocked"):
+            acquisition_service.acquire_resource(
+                request_session,
+                ArtifactStorage(tmp_path),
+                resource_id,
+                initiated_by="cli:test",
+                settings=settings,
+            )
+        request_session.rollback()  # what an error response does to the request's session
+
+    with factory() as check:
+        audits = check.scalars(
+            select(ResourceAcquisition).where(ResourceAcquisition.resource_id == resource_id)
+        ).all()
+        assert [a.status for a in audits] == [AcquisitionAttemptStatus.BLOCKED]
+        assert audits[0].error_code == "rights_blocked"
+        record = check.get(ResourceRecord, resource_id)
+        assert record is not None
+        assert record.acquisition_status is AcquisitionStatus.BLOCKED
+
+
+def test_stale_running_jobs_are_requeued_then_failed(seeded_session: Session) -> None:
+    resource = seeded_session.scalars(select(ResourceRecord)).first()
+    assert resource is not None
+    _grant_rights(seeded_session, resource)
+    job = acquisition_service.enqueue_acquisition(seeded_session, resource, requested_by="op1")
+    now = datetime.now(UTC)
+    job.status = JobStatus.RUNNING
+    job.locked_by = "dead-worker"
+    job.locked_at = now - timedelta(hours=2)
+    job.attempts = 1
+    seeded_session.flush()
+
+    fresh = timedelta(minutes=30)
+    assert (
+        job_recovery.recover_stale_jobs(seeded_session, AcquisitionJob, now=now, stale_after=fresh)
+        == 1
+    )
+    assert job.status is JobStatus.QUEUED
+    assert job.locked_by is None
+    assert job.next_attempt_at is not None and job.next_attempt_at > now
+    assert "stale" in (job.last_error or "")
+
+    # A job that is still within its lease is left alone.
+    job.status = JobStatus.RUNNING
+    job.locked_by = "live-worker"
+    job.locked_at = now - timedelta(minutes=5)
+    seeded_session.flush()
+    assert (
+        job_recovery.recover_stale_jobs(seeded_session, AcquisitionJob, now=now, stale_after=fresh)
+        == 0
+    )
+    assert job.status is JobStatus.RUNNING
+
+    # Once attempts are used up, a stale job fails instead of looping forever.
+    job.locked_at = now - timedelta(hours=2)
+    job.attempts = job.max_attempts
+    seeded_session.flush()
+    job_recovery.recover_stale_jobs(seeded_session, AcquisitionJob, now=now, stale_after=fresh)
+    assert job.status is JobStatus.FAILED
+    assert job.finished_at is not None
+
+
+def test_worker_crash_does_not_strand_acquisition_job(
+    seeded_session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resource = seeded_session.scalars(select(ResourceRecord)).first()
+    assert resource is not None
+    _grant_rights(seeded_session, resource)
+    job = acquisition_service.enqueue_acquisition(seeded_session, resource, requested_by="op1")
+    seeded_session.flush()
+
+    def _crash(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(acquisition_service, "acquire_resource", _crash)
+    factory = session_factory_for(seeded_session)
+    ran = acquisition_service.drain_acquisition_jobs(
+        factory,
+        storage=ArtifactStorage(tmp_path),
+        settings=make_settings(storage_root=tmp_path),
+        worker_id="w1",
+        limit=1,
+    )
+    assert ran == 1
+    seeded_session.expire_all()
+    stored = seeded_session.get(AcquisitionJob, job.id)
+    assert stored is not None
+    assert stored.status is JobStatus.QUEUED  # retried later, not stuck RUNNING
+    assert "RuntimeError: disk full" in (stored.last_error or "")
+
+
+def test_worker_crash_does_not_strand_processing_job(
+    seeded_session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resource = seeded_session.scalars(select(ResourceRecord)).first()
+    assert resource is not None
+    _grant_rights(seeded_session, resource, download=False)
+    storage = ArtifactStorage(tmp_path)
+    acquisition_service.ingest_manual_upload(
+        seeded_session,
+        storage,
+        resource.id,
+        data=b"# Guide\n\nA practice paragraph.",
+        declared_content_type="text/markdown",
+        initiated_by="op1",
+        settings=make_settings(storage_root=tmp_path),
+    )
+    job = processing_service.enqueue_processing(seeded_session, resource, requested_by="op1")
+    seeded_session.flush()
+
+    def _crash(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("extractor bug")
+
+    monkeypatch.setattr(processing_service, "process_resource", _crash)
+    ran = processing_service.drain_processing_jobs(
+        session_factory_for(seeded_session), storage=storage, worker_id="w1", limit=1
+    )
+    assert ran == 1
+    seeded_session.expire_all()
+    stored = seeded_session.get(ProcessingJob, job.id)
+    assert stored is not None
+    assert stored.status is JobStatus.QUEUED
+    assert "RuntimeError: extractor bug" in (stored.last_error or "")

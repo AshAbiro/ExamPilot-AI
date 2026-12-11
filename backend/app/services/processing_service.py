@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -27,6 +27,7 @@ from app.models.enums import (
     SegmentKind,
 )
 from app.models.resource import ResourceRecord
+from app.services.job_recovery import record_unexpected_job_error, recover_stale_jobs
 from data_pipeline.acquisition.storage import ArtifactStorage
 from data_pipeline.extractors.base import ExtractionError, OcrHook, TranscriptionHook
 from data_pipeline.extractors.pipeline import PROCESSOR_VERSION, preprocess_bytes
@@ -297,14 +298,22 @@ def drain_processing_jobs(
     storage: ArtifactStorage,
     worker_id: str,
     limit: int = 10,
+    stale_after: timedelta = timedelta(minutes=30),
 ) -> int:
+    with factory() as recovery:
+        recover_stale_jobs(recovery, ProcessingJob, now=datetime.now(UTC), stale_after=stale_after)
+        recovery.commit()
     executed = 0
     for _ in range(limit):
         now = datetime.now(UTC)
         with factory() as session:
             job = session.scalars(
                 select(ProcessingJob)
-                .where(ProcessingJob.status == JobStatus.QUEUED)
+                .where(
+                    ProcessingJob.status == JobStatus.QUEUED,
+                    (ProcessingJob.next_attempt_at.is_(None))
+                    | (ProcessingJob.next_attempt_at <= now),
+                )
                 .order_by(ProcessingJob.created_at)
                 .with_for_update(skip_locked=True)
                 .limit(1)
@@ -347,5 +356,7 @@ def drain_processing_jobs(
                     err_job.finished_at = datetime.now(UTC)
                     err_job.last_error = str(exc)
                 err_session.commit()
+        except Exception as exc:  # noqa: BLE001 - any crash must not strand the job as RUNNING
+            record_unexpected_job_error(factory, ProcessingJob, job_id, exc)
         executed += 1
     return executed
