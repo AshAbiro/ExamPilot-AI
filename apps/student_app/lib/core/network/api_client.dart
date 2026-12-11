@@ -34,25 +34,70 @@ class ApiClient {
     String path, {
     Map<String, Object?>? query,
     Set<int> acceptStatus = const <int>{200},
+    String? bearer,
+  }) {
+    return send('GET', path, query: query, acceptStatus: acceptStatus, bearer: bearer);
+  }
+
+  Future<Result<Object?>> postJson(
+    String path, {
+    Object? body,
+    Set<int> acceptStatus = const <int>{200, 201},
+    String? bearer,
+  }) {
+    return send('POST', path, body: body, acceptStatus: acceptStatus, bearer: bearer);
+  }
+
+  Future<Result<Object?>> putJson(
+    String path, {
+    Object? body,
+    Set<int> acceptStatus = const <int>{200},
+    String? bearer,
+  }) {
+    return send('PUT', path, body: body, acceptStatus: acceptStatus, bearer: bearer);
+  }
+
+  /// Sends a request. A 204 response (or an accepted empty body when
+  /// [allowEmpty] is set) succeeds with `null`.
+  Future<Result<Object?>> send(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    Object? body,
+    Set<int> acceptStatus = const <int>{200},
+    String? bearer,
+    bool allowEmpty = false,
   }) async {
     final Response<String> response;
     try {
-      response = await _dio.get<String>(path, queryParameters: query);
+      response = await _dio.request<String>(
+        path,
+        queryParameters: query,
+        data: body == null ? null : jsonEncode(body),
+        options: Options(
+          method: method,
+          contentType: body == null ? null : Headers.jsonContentType,
+          headers: <String, Object>{'Authorization': ?(bearer == null ? null : 'Bearer $bearer')},
+        ),
+      );
     } on DioException catch (error) {
       return Failure<Object?>(_fromDioException(error));
     }
 
     final status = response.statusCode ?? 0;
-    final body = response.data ?? '';
+    final text = response.data ?? '';
     Object? decoded;
     var validJson = true;
     try {
-      decoded = body.isEmpty ? null : jsonDecode(body);
+      decoded = text.isEmpty ? null : jsonDecode(text);
     } on FormatException {
       validJson = false;
     }
 
     if (acceptStatus.contains(status)) {
+      if (text.isEmpty && (status == 204 || allowEmpty)) {
+        return const Success<Object?>(null);
+      }
       if (!validJson || decoded == null) {
         return const Failure<Object?>(
           InvalidResponseFailure('The response body is not valid JSON'),

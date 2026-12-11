@@ -339,3 +339,100 @@ class LinkCheckStatus(StrEnum):
     REDIRECTED = "redirected"
     UNREACHABLE = "unreachable"
     BLOCKED_BY_POLICY = "blocked_by_policy"
+
+
+class ProcessingStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    NEEDS_OCR = "needs_ocr"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class SegmentKind(StrEnum):
+    HEADING = "heading"
+    PASSAGE = "passage"
+    QUESTION = "question"
+    ANSWER = "answer"
+    TABLE = "table"
+    TRANSCRIPT_CUE = "transcript_cue"
+    PARAGRAPH = "paragraph"
+    METADATA = "metadata"
+
+
+class ContentOrigin(StrEnum):
+    EXTRACTED = "extracted"
+    AI_GENERATED = "ai_generated"
+    HUMAN_AUTHORED = "human_authored"
+
+
+class UserRole(StrEnum):
+    """Learner-app account roles. Administrative work uses admin API tokens instead."""
+
+    LEARNER = "learner"
+
+
+class UserStatus(StrEnum):
+    ACTIVE = "active"
+    DISABLED = "disabled"  # an administrator blocked sign-in
+
+
+class ProficiencyLevel(StrEnum):
+    UNKNOWN = "unknown"
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+
+
+class StudyLanguage(StrEnum):
+    EN = "en"
+    BN = "bn"
+
+
+class PracticeContentOrigin(StrEnum):
+    """Where practice content came from. Shown to learners; never presented as official."""
+
+    ORIGINAL = "original"  # written for ExamPilot by its own authors
+    LICENSED_RESOURCE = "licensed_resource"  # derived from an approved, eligible resource
+    AI_GENERATED = "ai_generated"  # produced by a model, then reviewed by a person
+
+
+class ContentStatus(StrEnum):
+    DRAFT = "draft"
+    PENDING_REVIEW = "pending_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    RETIRED = "retired"
+
+
+class QuestionType(StrEnum):
+    MULTIPLE_CHOICE = "multiple_choice"
+    MULTIPLE_SELECT = "multiple_select"
+    TRUE_FALSE_NOT_GIVEN = "true_false_not_given"
+    YES_NO_NOT_GIVEN = "yes_no_not_given"
+    SHORT_ANSWER = "short_answer"
+    SENTENCE_COMPLETION = "sentence_completion"
+    MATCHING = "matching"
+    NUMERIC = "numeric"
+
+
+class AttemptMode(StrEnum):
+    """How an attempt runs. Only ``practice`` reveals answers before submission."""
+
+    PRACTICE = "practice"  # untimed; each answer is checked (and locked) as it is given
+    TIMED = "timed"  # server-enforced deadline; results after submission
+    MOCK = "mock"  # full-length timed run; results after submission
+    DIAGNOSTIC = "diagnostic"  # untimed placement check; results after submission
+
+
+class AttemptStatus(StrEnum):
+    IN_PROGRESS = "in_progress"
+    SUBMITTED = "submitted"  # by the learner, or automatically when the deadline passed
+
+
+class WritingSubmissionStatus(StrEnum):
+    """A learner's written response: editable as a draft, fixed once submitted."""
+
+    DRAFT = "draft"
+    SUBMITTED = "submitted"

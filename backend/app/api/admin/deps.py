@@ -47,3 +47,4 @@ def role(required: AdminRole) -> Callable[..., AdminPrincipal]:
 Viewer = Annotated[AdminPrincipal, Depends(role(AdminRole.VIEWER))]
 Reviewer = Annotated[AdminPrincipal, Depends(role(AdminRole.REVIEWER))]
 Operator = Annotated[AdminPrincipal, Depends(role(AdminRole.OPERATOR))]
+Admin = Annotated[AdminPrincipal, Depends(role(AdminRole.ADMIN))]

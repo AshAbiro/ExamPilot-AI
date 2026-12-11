@@ -177,7 +177,7 @@ def build_discovery_client(
 # ---------------------------------------------------------------------------
 # Decompression with a hard output cap
 # ---------------------------------------------------------------------------
-class _BoundedInflater:
+class BoundedInflater:
     def __init__(self, encoding: str, max_bytes: int) -> None:
         wbits = 16 + zlib.MAX_WBITS if encoding in ("gzip", "x-gzip") else zlib.MAX_WBITS
         self._inflater = zlib.decompressobj(wbits)
@@ -209,7 +209,7 @@ class _BoundedInflater:
 
 def bounded_gunzip(data: bytes, max_bytes: int) -> bytes:
     """Inflate a gzip file (e.g. ``sitemap.xml.gz``) with a hard output cap."""
-    inflater = _BoundedInflater("gzip", max_bytes)
+    inflater = BoundedInflater("gzip", max_bytes)
     return inflater.feed(data)
 
 
@@ -388,9 +388,9 @@ class SafeFetcher:
         declared = response.headers.get("content-length")
         if encoding == "identity" and declared and declared.isdigit() and int(declared) > max_bytes:
             raise FetchError("response_too_large", "declared length exceeds the size limit")
-        inflater: _BoundedInflater | None = None
+        inflater: BoundedInflater | None = None
         if encoding in ("gzip", "x-gzip", "deflate"):
-            inflater = _BoundedInflater(encoding, max_bytes)
+            inflater = BoundedInflater(encoding, max_bytes)
         elif encoding not in ("identity", ""):
             raise FetchError("unsupported_content_encoding", f"content encoding {encoding!r}")
         body = bytearray()

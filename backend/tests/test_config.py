@@ -69,7 +69,7 @@ def test_development_defaults() -> None:
 
 
 def test_production_defaults_are_locked_down() -> None:
-    settings = build(database_url=STRONG_URL, environment="production")
+    settings = build(database_url=STRONG_URL, environment="production", auth_token_secret="s" * 40)
     assert settings.api_docs_enabled is False
     assert settings.use_json_logs is True
 
@@ -84,12 +84,18 @@ def test_production_defaults_are_locked_down() -> None:
         ({"database_url": "postgresql://app@db/exampilot"}, "placeholder"),
         ({"ai_provider": "mock"}, "mock"),
         ({"log_level": "DEBUG"}, "DEBUG"),
+        ({"auth_token_secret": None}, "AUTH_TOKEN_SECRET"),
+        ({"auth_token_secret": "short"}, "AUTH_TOKEN_SECRET"),
     ],
 )
 def test_unsafe_production_configuration_is_rejected(
     overrides: dict[str, object], fragment: str
 ) -> None:
-    values: dict[str, object] = {"database_url": STRONG_URL, "environment": "production"}
+    values: dict[str, object] = {
+        "database_url": STRONG_URL,
+        "environment": "production",
+        "auth_token_secret": "s" * 40,  # valid, so each case fails for one reason only
+    }
     values.update(overrides)
     with pytest.raises(ValidationError) as excinfo:
         build(**values)

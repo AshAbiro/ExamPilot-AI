@@ -50,6 +50,8 @@ data/processed/*
 data/verified/*
 data/rejected/*
 data/metadata/*
+data/acquired/*
+data/quarantine/*
 !data/**/README.md
 !data/**/.gitkeep
 

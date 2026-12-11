@@ -68,6 +68,8 @@ services:
       EXAMPILOT_DATABASE_URL: postgresql+psycopg://exampilot_app:${EXAMPILOT_DB_APP_PASSWORD}@db:5432/exampilot
       EXAMPILOT_CORS_ALLOW_ORIGIN_REGEX: ${EXAMPILOT_CORS_ALLOW_ORIGIN_REGEX:-}
       EXAMPILOT_AI_PROVIDER: none
+      # Signs learner access tokens; required in production (see docs/ACCOUNTS_AND_AUTH.md).
+      EXAMPILOT_AUTH_TOKEN_SECRET: ${EXAMPILOT_AUTH_TOKEN_SECRET:-}
     depends_on:
       db:
         condition: service_healthy

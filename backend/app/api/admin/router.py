@@ -14,9 +14,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Request, status
 
+from app.api.admin.content import router as content_router
 from app.api.admin.deps import Operator, Reviewer, Viewer
-from app.api.deps import PageParamsDep, SessionDep
+from app.api.admin.generation import router as generation_router
+from app.api.admin.staff import router as staff_router
+from app.api.admin.writing import router as writing_router
+from app.api.deps import PageParamsDep, SessionDep, SettingsDep
 from app.core.errors import PolicyViolationError
+from app.models.acquisition import AcquisitionJob, ProcessedDocument, ResourceArtifact
 from app.models.enums import (
     ChangeStatus,
     JobStatus,
@@ -28,11 +33,14 @@ from app.models.enums import (
 )
 from app.models.exam import SLUG_PATTERN
 from app.schemas.admin import (
+    AcquisitionJobOut,
+    AcquisitionOutcomeOut,
     AdminIdentity,
     AdminResource,
     AdminResourceDetail,
     AdminSource,
     AdminSourceDetail,
+    ArtifactOut,
     ChangeOut,
     ChangeReview,
     DiscoveryStats,
@@ -40,8 +48,11 @@ from app.schemas.admin import (
     EvidenceOut,
     JobCreate,
     JobOut,
+    ManualUploadRequest,
     PermissionChangeOut,
     PermissionUpdate,
+    ProcessedDocumentOut,
+    ProcessingOutcomeOut,
     QualityReport,
     QuarantineRequest,
     RegistrationOut,
@@ -51,9 +62,16 @@ from app.schemas.admin import (
     SuspendRequest,
 )
 from app.schemas.common import ERROR_RESPONSES, NOT_FOUND_RESPONSE, Page
-from app.services import admin_service, rights_service, scheduler
+from app.services import (
+    acquisition_service,
+    admin_service,
+    processing_service,
+    rights_service,
+    scheduler,
+)
 from app.services.discovery_service import DiscoveryService
 from app.services.resource_policy import apply_review_decision
+from data_pipeline.acquisition.storage import ArtifactStorage
 from data_pipeline.discovery.imports import ImportRow
 
 router = APIRouter(prefix="/admin", tags=["admin"], responses=ERROR_RESPONSES)
@@ -375,3 +393,162 @@ def review_change(
     )
     session.commit()
     return ChangeOut.model_validate(change)
+
+
+@router.post(
+    "/resources/{resource_id}/acquisition-jobs",
+    response_model=AcquisitionJobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def queue_acquisition_job(
+    principal: Operator,
+    session: SessionDep,
+    resource_id: uuid.UUID,
+    force_refresh: bool = False,
+) -> AcquisitionJobOut:
+    resource = admin_service.get_resource(session, resource_id)
+    job = acquisition_service.enqueue_acquisition(
+        session, resource, requested_by=principal.actor, force_refresh=force_refresh
+    )
+    session.commit()
+    return AcquisitionJobOut.model_validate(job)
+
+
+@router.post("/acquisition-jobs/{job_id}/cancel", response_model=AcquisitionJobOut)
+def cancel_acquisition_job(
+    _: Operator, session: SessionDep, job_id: uuid.UUID
+) -> AcquisitionJobOut:
+    job = acquisition_service.cancel_acquisition_job(session, job_id)
+    session.commit()
+    return AcquisitionJobOut.model_validate(job)
+
+
+@router.post(
+    "/acquisition-jobs/{job_id}/retry",
+    response_model=AcquisitionJobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def retry_acquisition_job(
+    principal: Operator, session: SessionDep, job_id: uuid.UUID
+) -> AcquisitionJobOut:
+    job = acquisition_service.retry_acquisition_job(session, job_id, requested_by=principal.actor)
+    session.commit()
+    return AcquisitionJobOut.model_validate(job)
+
+
+@router.post("/resources/{resource_id}/upload", response_model=AcquisitionOutcomeOut)
+def upload_resource_artifact(
+    principal: Operator,
+    session: SessionDep,
+    settings: SettingsDep,
+    resource_id: uuid.UUID,
+    body: ManualUploadRequest,
+) -> AcquisitionOutcomeOut:
+    import base64  # noqa: PLC0415
+    import binascii  # noqa: PLC0415
+
+    try:
+        raw = base64.b64decode(body.content_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise PolicyViolationError("Invalid base64 payload.") from exc
+    storage = ArtifactStorage(settings.storage_root)
+    outcome = acquisition_service.ingest_manual_upload(
+        session,
+        storage,
+        resource_id,
+        data=raw,
+        declared_content_type=body.content_type,
+        initiated_by=principal.actor,
+        settings=settings,
+    )
+    session.commit()
+    return AcquisitionOutcomeOut(
+        resource_id=outcome.resource_id,
+        acquisition_id=outcome.acquisition_id,
+        status=outcome.status,
+        artifact_id=outcome.artifact_id,
+        content_checksum=outcome.content_checksum,
+        byte_size=outcome.byte_size,
+        quarantined=outcome.quarantined,
+        reused_existing=outcome.reused_existing,
+        error_code=outcome.error_code,
+        error_message=outcome.error_message,
+    )
+
+
+@router.get("/resources/{resource_id}/artifacts", response_model=list[ArtifactOut])
+def list_resource_artifacts(
+    _: Viewer, session: SessionDep, resource_id: uuid.UUID
+) -> list[ArtifactOut]:
+    from sqlalchemy import select  # noqa: PLC0415
+
+    admin_service.get_resource(session, resource_id)
+    rows = session.scalars(
+        select(ResourceArtifact)
+        .where(ResourceArtifact.resource_id == resource_id)
+        .order_by(ResourceArtifact.version.desc())
+    ).all()
+    return [ArtifactOut.model_validate(r) for r in rows]
+
+
+@router.post("/resources/{resource_id}/process", response_model=ProcessingOutcomeOut)
+def process_resource_now(
+    principal: Operator,
+    session: SessionDep,
+    settings: SettingsDep,
+    resource_id: uuid.UUID,
+    force: bool = False,
+) -> ProcessingOutcomeOut:
+    storage = ArtifactStorage(settings.storage_root)
+    outcome = processing_service.process_resource(
+        session,
+        storage,
+        resource_id,
+        initiated_by=principal.actor,
+        force=force,
+    )
+    session.commit()
+    return ProcessingOutcomeOut(
+        resource_id=outcome.resource_id,
+        document_id=outcome.document_id,
+        status=outcome.status.value,
+        segment_count=outcome.segment_count,
+        skipped_unchanged=outcome.skipped_unchanged,
+        needs_ocr=outcome.needs_ocr,
+        quality_score=outcome.quality_score,
+        error_code=outcome.error_code,
+        error_message=outcome.error_message,
+    )
+
+
+@router.get("/resources/{resource_id}/documents", response_model=list[ProcessedDocumentOut])
+def list_processed_documents(
+    _: Viewer, session: SessionDep, resource_id: uuid.UUID
+) -> list[ProcessedDocumentOut]:
+    from sqlalchemy import select  # noqa: PLC0415
+
+    admin_service.get_resource(session, resource_id)
+    rows = session.scalars(
+        select(ProcessedDocument)
+        .where(ProcessedDocument.resource_id == resource_id)
+        .order_by(ProcessedDocument.processed_at.desc())
+    ).all()
+    return [ProcessedDocumentOut.model_validate(r) for r in rows]
+
+
+@router.get("/acquisition-jobs", response_model=list[AcquisitionJobOut])
+def list_acquisition_jobs(
+    _: Viewer, session: SessionDep, resource_id: uuid.UUID | None = None
+) -> list[AcquisitionJobOut]:
+    from sqlalchemy import select  # noqa: PLC0415
+
+    stmt = select(AcquisitionJob).order_by(AcquisitionJob.created_at.desc()).limit(100)
+    if resource_id is not None:
+        stmt = stmt.where(AcquisitionJob.resource_id == resource_id)
+    return [AcquisitionJobOut.model_validate(j) for j in session.scalars(stmt).all()]
+
+
+router.include_router(content_router)
+router.include_router(staff_router)
+router.include_router(writing_router)
+router.include_router(generation_router)

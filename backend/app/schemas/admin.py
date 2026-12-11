@@ -368,3 +368,92 @@ class RegistrationOut(BaseModel):
     cross_source_duplicates: int
     changes_detected: int
     would_create: int
+
+
+class AcquisitionJobOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    resource_id: uuid.UUID
+    status: JobStatus
+    trigger: JobTrigger
+    force_refresh: bool
+    requested_by: str
+    attempts: int
+    max_attempts: int
+    cancel_requested: bool
+    created_at: datetime
+    finished_at: datetime | None
+    last_error: str | None
+
+
+class AcquisitionOutcomeOut(BaseModel):
+    resource_id: uuid.UUID
+    acquisition_id: uuid.UUID
+    status: str
+    artifact_id: uuid.UUID | None = None
+    content_checksum: str | None = None
+    byte_size: int | None = None
+    quarantined: bool = False
+    reused_existing: bool = False
+    error_code: str | None = None
+    error_message: str | None = None
+
+
+class ArtifactOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    resource_id: uuid.UUID
+    acquisition_id: uuid.UUID
+    version: int
+    content_checksum: str
+    byte_size: int
+    file_kind: str
+    mime_type: str | None
+    storage_path: str
+    quarantined: bool
+    quarantine_reason: str | None
+    is_current: bool
+    verified_integrity_at: datetime | None
+    created_at: datetime
+
+
+class ProcessingOutcomeOut(BaseModel):
+    resource_id: uuid.UUID
+    document_id: uuid.UUID
+    status: str
+    segment_count: int
+    skipped_unchanged: bool = False
+    needs_ocr: bool = False
+    quality_score: float = 0.0
+    error_code: str | None = None
+    error_message: str | None = None
+
+
+class ManualUploadRequest(BaseModel):
+    content_base64: str = Field(min_length=1, max_length=40_000_000)
+    content_type: str | None = Field(default=None, max_length=200)
+
+
+class ProcessedDocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    resource_id: uuid.UUID
+    artifact_id: uuid.UUID
+    processing_version: str
+    status: str
+    extractor_name: str
+    content_checksum: str
+    language: str
+    page_count: int | None
+    word_count: int
+    char_count: int
+    bangla_char_ratio: float
+    quality_score: float
+    quality_flags: list[str]
+    needs_ocr: bool
+    is_scanned: bool
+    is_current: bool
+    processed_at: datetime

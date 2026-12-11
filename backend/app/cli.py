@@ -61,7 +61,15 @@ from app.models.enums import (
 )
 from app.schemas.admin import JobOut
 from app.schemas.common import MAX_PAGE_SIZE, PageParams
-from app.services import admin_auth, admin_service, export_service, rights_service, scheduler
+from app.services import (
+    acquisition_service,
+    admin_auth,
+    admin_service,
+    export_service,
+    processing_service,
+    rights_service,
+    scheduler,
+)
 from app.services.discovery_service import DiscoveryService, RunOutcome, engine_factory_for
 from app.services.registry_import import (
     ImportReport,
@@ -70,6 +78,7 @@ from app.services.registry_import import (
     seed_development_data,
 )
 from app.services.resource_policy import apply_review_decision
+from data_pipeline.acquisition.storage import ArtifactStorage
 from data_pipeline.discovery.imports import ImportFileError, ImportRow
 from data_pipeline.export import write_csv, write_json
 from data_pipeline.source_registry.loader import (
@@ -757,6 +766,116 @@ def _add_operations(sub: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     p.set_defaults(handler=_token_revoke)
 
 
+def _acquire_run(
+    args: argparse.Namespace, factory: sessionmaker[Session], settings: Settings
+) -> int:
+    actor = _actor(args)
+    storage = ArtifactStorage(settings.storage_root)
+    with factory() as session:
+        outcome = acquisition_service.acquire_resource(
+            session,
+            storage,
+            args.resource_id,
+            initiated_by=actor,
+            settings=settings,
+            force_refresh=args.force,
+        )
+        session.commit()
+        _emit(
+            {
+                "resource_id": str(outcome.resource_id),
+                "acquisition_id": str(outcome.acquisition_id),
+                "status": outcome.status,
+                "artifact_id": str(outcome.artifact_id) if outcome.artifact_id else None,
+                "content_checksum": outcome.content_checksum,
+                "byte_size": outcome.byte_size,
+                "quarantined": outcome.quarantined,
+                "error_code": outcome.error_code,
+            }
+        )
+    return 0 if outcome.status in ("succeeded", "not_modified") else 3
+
+
+def _acquire_verify(
+    args: argparse.Namespace, factory: sessionmaker[Session], settings: Settings
+) -> int:
+    storage = ArtifactStorage(settings.storage_root)
+    with factory() as session:
+        result = acquisition_service.verify_resource_artifact(session, storage, args.resource_id)
+        session.commit()
+        _emit(result)
+        return 0 if result["integrity_ok"] else 4
+
+
+def _acquire_work(
+    args: argparse.Namespace, factory: sessionmaker[Session], settings: Settings
+) -> int:
+    storage = ArtifactStorage(settings.storage_root)
+    executed = acquisition_service.drain_acquisition_jobs(
+        factory,
+        storage=storage,
+        settings=settings,
+        worker_id=f"cli:{uuid.uuid4().hex[:8]}",
+        limit=args.limit,
+    )
+    print(f"executed {executed} acquisition job(s)")
+    return 0
+
+
+def _process_run(
+    args: argparse.Namespace, factory: sessionmaker[Session], settings: Settings
+) -> int:
+    actor = _actor(args)
+    storage = ArtifactStorage(settings.storage_root)
+    with factory() as session:
+        outcome = processing_service.process_resource(
+            session,
+            storage,
+            args.resource_id,
+            initiated_by=actor,
+            force=args.force,
+        )
+        session.commit()
+        _emit(
+            {
+                "resource_id": str(outcome.resource_id),
+                "document_id": str(outcome.document_id),
+                "status": outcome.status.value,
+                "segment_count": outcome.segment_count,
+                "skipped_unchanged": outcome.skipped_unchanged,
+                "needs_ocr": outcome.needs_ocr,
+                "quality_score": outcome.quality_score,
+            }
+        )
+    return 0
+
+
+def _add_acquisition_and_processing(
+    sub: argparse._SubParsersAction[argparse.ArgumentParser],  # pyright: ignore[reportPrivateUsage]
+) -> None:
+    acq = sub.add_parser("acquire", help="rights-gated resource acquisition")
+    cmds = acq.add_subparsers(dest="acquire_command", required=True)
+    p = cmds.add_parser("run")
+    p.add_argument("resource_id", type=_uuid)
+    p.add_argument("--force", action="store_true")
+    _mutating(p)
+    p.set_defaults(handler=_acquire_run)
+    p = cmds.add_parser("verify")
+    p.add_argument("resource_id", type=_uuid)
+    p.set_defaults(handler=_acquire_verify)
+    p = cmds.add_parser("work")
+    p.add_argument("--limit", type=int, default=10, choices=range(1, 101), metavar="N")
+    p.set_defaults(handler=_acquire_work)
+
+    proc = sub.add_parser("process", help="preprocess acquired resource into text and segments")
+    proc_cmds = proc.add_subparsers(dest="process_command", required=True)
+    p = proc_cmds.add_parser("run")
+    p.add_argument("resource_id", type=_uuid)
+    p.add_argument("--force", action="store_true")
+    _mutating(p)
+    p.set_defaults(handler=_process_run)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -772,6 +891,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_changes(sub)
     _add_rights(sub)
     _add_operations(sub)
+    _add_acquisition_and_processing(sub)
     return parser
 
 

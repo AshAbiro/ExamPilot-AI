@@ -32,10 +32,16 @@ class AppError(Exception):
     default_message: str = "An unexpected error occurred."
 
     def __init__(
-        self, message: str | None = None, *, details: Sequence[dict[str, Any]] | None = None
+        self,
+        message: str | None = None,
+        *,
+        details: Sequence[dict[str, Any]] | None = None,
+        code: str | None = None,
     ) -> None:
         self.message = message or self.default_message
         self.details = list(details) if details else None
+        if code is not None:
+            self.code = code  # a more specific machine-readable reason
         super().__init__(self.message)
 
 
@@ -62,7 +68,21 @@ class PolicyViolationError(AppError):
 class AuthenticationError(AppError):
     status_code = HTTPStatus.UNAUTHORIZED
     code = "unauthorized"
-    default_message = "Valid administrator credentials are required."
+    default_message = "Valid credentials are required."
+
+
+class InvalidInputError(AppError):
+    """Well-formed request whose values break a business rule (e.g. a weak password)."""
+
+    status_code = HTTPStatus.UNPROCESSABLE_ENTITY
+    code = "invalid_input"
+    default_message = "The request contains invalid values."
+
+
+class RateLimitedError(AppError):
+    status_code = HTTPStatus.TOO_MANY_REQUESTS
+    code = "rate_limited"
+    default_message = "Too many requests. Try again later."
 
 
 class PermissionDeniedError(AppError):

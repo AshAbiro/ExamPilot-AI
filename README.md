@@ -105,6 +105,13 @@ Latest local results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Documentation
 - Phase 1.2 (resource discovery): [implementation](docs/PHASE_1_2_IMPLEMENTATION.md), [verification](docs/PHASE_1_2_VERIFICATION.md), [source directory](docs/SOURCE_DIRECTORY.md), [security](docs/RESOURCE_SECURITY.md), [API](docs/RESOURCE_API_REFERENCE.md).
+- Phase 1.3–1.4 (acquisition and preprocessing): [acquisition and processing](docs/RESOURCE_ACQUISITION_AND_PROCESSING.md), [completion status](docs/PROJECT_COMPLETION_STATUS.md), [checkpoint](docs/IMPLEMENTATION_CHECKPOINT.md).
+- Phase 1.9 (accounts, backend): [accounts and authentication](docs/ACCOUNTS_AND_AUTH.md).
+- Phase 1.5 (question bank): [questions, review and scoring](docs/QUESTION_BANK.md).
+- Phase 1.10 (exam engine) and 1.17 (study plan): [attempts, timing, results and study plan](docs/EXAM_ENGINE.md).
+- Phase 1.13 (writing practice): [tasks, drafts and reviewer feedback](docs/WRITING.md).
+- Phase 1.16 (AI tutor, backend): [explanations of revealed answers, off until a provider is authorised](docs/AI_TUTOR.md).
+- Phase 1.18 (staff administration): [learners, analytics and audit trail](docs/STAFF_ADMIN.md).
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/API_REFERENCE.md](docs/API_REFERENCE.md) and

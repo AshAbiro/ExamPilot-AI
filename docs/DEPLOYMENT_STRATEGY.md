@@ -78,6 +78,25 @@ docker compose exec -T db pg_restore -U postgres -d exampilot --clean --if-exist
 docker compose start api
 ```
 
+### Scripts and the restore drill
+
+On Linux and macOS (or Git Bash on Windows), these scripts do the same jobs
+with more checks:
+
+- `infrastructure/scripts/backup.sh [file]` writes a custom-format dump and
+  a `.sha256` file. It refuses to overwrite an existing file and fails if
+  the dump contains no table data.
+- `infrastructure/scripts/restore.sh <file> <new_db>` checks the checksum,
+  then restores into a **new** database. It refuses to use a name that
+  already exists. Pointing the API at the restored copy is a separate,
+  deliberate step.
+- `infrastructure/scripts/restore_drill.sh` backs up, restores into a new
+  `exampilot_restore_drill_<time>` database, and compares the migration
+  version and the row count of every table. Any difference fails the drill.
+
+The Docker CI workflow runs the drill on every change to the backend or
+these scripts, against a throwaway stack seeded with development data.
+
 For the Docker-free local database, use the same commands with the binaries
 in `.localdb\pgsql\bin` (`pg_dump -h 127.0.0.1 -p 54329 -U exampilot_owner ...`).
 

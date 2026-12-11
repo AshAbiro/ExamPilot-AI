@@ -1,0 +1,22 @@
+# Implementation Checkpoint
+
+- **Timestamp**: 2026-12-11T09:00:00+06:00
+- **Current phase**: Phase 1.3 CI-verified (PR #3); Phase 1.4 in progress (OCR/transcription need a provider); Phase 1.9 backend accounts CI-verified (`b4e4f94`); Phase 1.5 question bank CI-verified (`207d69a`); Phase 1.10 exam engine backend implemented
+- **Current branch**: `feature/complete-exampilot` (based on `feature/phase-1.2-resource-discovery` @ `c91fd3f`)
+- **Latest verified commit SHA**: `c91fd3f` (Phase 1.2 docs) / `0500a88` (Phase 1.2 CI-verified code)
+- **Modified / uncommitted files**: none after the Phase 1.3 commit.
+- **Handover note**: Phase 1.3/1.4 code was started by another agent and left with 3 failing tests, 5 lint and 28 strict-typing errors; fixed before commit (test domain approval, loopback admin client, downloader `None` return on redirect, typing).
+- **Latest test results (2026-12-11)**:
+  - ruff format / ruff check / pyright strict: PASS (0 errors)
+  - pytest (local PostgreSQL 17): all pass (`482 passed` + 21 account tests + 2 new config cases; 4 live-API tests skipped locally)
+  - Dev DB: migrated to `0006` (backups before 0003–0006 in the session scratchpad); `0005` and `0006` down/up round trips and `alembic check` clean
+  - Dev DB `resources stats`: 120 sources, 337 discovered resources, 0 approved, 0 public.
+- **External blockers**:
+  - Flutter local execution blocked by Windows Smart App Control & missing local SDK (2.7 GB free disk); verified via GitHub Actions `flutter.yml`.
+  - Docker local execution blocked (Docker not installed); verified via GitHub Actions `docker.yml`.
+  - GitHub `dependency-review` workflow blocked by disabled Dependency Graph setting on GitHub repo.
+  - `EXAMPILOT_AI_PROVIDER=none` (no paid AI keys authorized).
+- **Exact next implementation step**: CI for the exam-engine commit; then Flutter sign-in, onboarding and attempt screens (Phases 1.9/1.10 app side), then IELTS Reading (1.11) on the engine.
+- **Reproduction commands**:
+  - `powershell -ExecutionPolicy Bypass -File scripts/lint.ps1`
+  - `$env:EXAMPILOT_REQUIRE_DB_TESTS='1'; powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -Integration`

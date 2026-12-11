@@ -12,7 +12,12 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-TOKENS = ("__SUPERUSER_PASSWORD__", "__OWNER_PASSWORD__", "__APP_PASSWORD__")
+TOKENS = (
+    "__SUPERUSER_PASSWORD__",
+    "__OWNER_PASSWORD__",
+    "__APP_PASSWORD__",
+    "__AUTH_TOKEN_SECRET__",
+)
 
 
 def render(template: str) -> str:

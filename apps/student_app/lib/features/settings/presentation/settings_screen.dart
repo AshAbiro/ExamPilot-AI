@@ -8,6 +8,7 @@ import '../../../core/routing/routes.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/page_body.dart';
+import '../../account/application/auth_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -63,6 +64,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = context.l10n;
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final signedIn = ref.watch(authControllerProvider.select((s) => s?.displayName));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: PageBody(
@@ -132,6 +134,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 label: Text(l10n.settingsCheckServer),
               ),
             ],
+          ),
+          SectionHeader(l10n.accountTitle),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.person_outline),
+            title: Text(
+              signedIn == null ? l10n.accountSignedOut : l10n.practiceSignedInAs(signedIn),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(signedIn == null ? AppRoutes.signIn : AppRoutes.account),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.admin_panel_settings_outlined),
+            title: Text(l10n.staffTitle),
+            subtitle: Text(l10n.staffSettingsHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.staff),
           ),
           SectionHeader(l10n.settingsAbout),
           Text(l10n.appTitle, style: Theme.of(context).textTheme.titleSmall),
