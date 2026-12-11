@@ -55,7 +55,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _failure = failure;
     });
     if (failure == null) {
-      context.go(AppRoutes.practice);
+      // Back to the screen that asked for sign-in; Practice if opened directly.
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.practice);
+      }
     }
   }
 

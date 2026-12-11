@@ -28,12 +28,6 @@ Map<String, Object?> _revealed() => choiceItemJson(
   },
 );
 
-/// Signing in lands on Practice; go back to the tutor tab.
-Future<void> _openTutorTab(WidgetTester tester) async {
-  await tester.tap(find.text('AI Tutor').last);
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('without an AI service the tutor says so and offers no input', (tester) async {
     await pumpTestApp(
@@ -50,8 +44,7 @@ void main() {
       find.text('Sign in to ask the AI tutor about questions you have already answered.'),
       findsOneWidget,
     );
-    await signIn(tester);
-    await _openTutorTab(tester);
+    await signIn(tester); // returns to the tutor tab
 
     expect(find.text('The AI tutor is not available yet'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
@@ -67,8 +60,7 @@ void main() {
         _ => throw StateError('Unexpected request to ${request.uri}'),
       },
     );
-    await signIn(tester);
-    await _openTutorTab(tester);
+    await signIn(tester); // returns to the tutor tab
 
     expect(find.text('How it works'), findsOneWidget);
     expect(find.text('Explanations used today: 3 of 20'), findsOneWidget);

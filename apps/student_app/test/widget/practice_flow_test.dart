@@ -180,7 +180,8 @@ void main() {
 
     expect(find.text('No progress yet'), findsOneWidget); // signed out: nothing invented
     await signIn(tester);
-    await tester.tap(find.text('Progress'));
+    // Sign-in returns to Progress; its tab is already selected.
+    expect(find.text('Progress'), findsWidgets);
     await tester.pumpAndSettle();
 
     expect(find.text('Accuracy: 60.0%'), findsOneWidget);
