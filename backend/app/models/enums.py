@@ -339,3 +339,29 @@ class LinkCheckStatus(StrEnum):
     REDIRECTED = "redirected"
     UNREACHABLE = "unreachable"
     BLOCKED_BY_POLICY = "blocked_by_policy"
+
+
+class ProcessingStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    NEEDS_OCR = "needs_ocr"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class SegmentKind(StrEnum):
+    HEADING = "heading"
+    PASSAGE = "passage"
+    QUESTION = "question"
+    ANSWER = "answer"
+    TABLE = "table"
+    TRANSCRIPT_CUE = "transcript_cue"
+    PARAGRAPH = "paragraph"
+    METADATA = "metadata"
+
+
+class ContentOrigin(StrEnum):
+    EXTRACTED = "extracted"
+    AI_GENERATED = "ai_generated"
+    HUMAN_AUTHORED = "human_authored"

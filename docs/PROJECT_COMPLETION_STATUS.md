@@ -1,0 +1,25 @@
+# Project Completion Status
+
+Last updated: **2026-12-11**
+Active branch: `feature/complete-exampilot`
+
+## Phase Overview
+
+| Phase | Name | Status | Verification Evidence |
+|---|---|---|---|
+| 1.1 | Project foundation | CI VERIFIED | `4210c95`, `docs/TEST_REPORT.md` |
+| 1.2 | Resource discovery & rights | CI VERIFIED (Closed) | `464 passed, 4 skipped` pytest, `4` live HTTP passed, `ruff`/`pyright` clean, CI `0500a88` green (`backend`, `flutter`, `docker`); `c91fd3f` docs updated |
+| 1.3 | Resource acquisition | LOCALLY VERIFIED (CI pending) | Rights-gated safe downloader (no auto-redirects, per-hop URL policy, size/decompression caps, content sniffing), checksummed storage with quarantine, admin upload/acquire endpoints, migration `0003`; 480 passed / 4 skipped, ruff + pyright strict clean |
+| 1.4 | Preprocessing | IN PROGRESS | Extractors (text, Markdown, HTML, PDF, DOCX, CSV/JSON, audio metadata), normalisation, segmentation, incremental processing implemented and tested; OCR and transcription are hooks only (no provider authorised) |
+| 1.5–1.20 | Knowledge base through Release | NOT STARTED | Tracked in `REQUIREMENTS_TRACEABILITY_MATRIX.md` |
+
+## Readiness Dimensions (Current Baseline)
+
+1. **Implementation completeness**: Phase 1.2 complete; Phase 1.3 implemented (CI pending); Phase 1.4 in progress; Phases 1.5–1.20 not started.
+2. **Local verification completeness**: Python lint/types/tests/integration verified locally (`2026-12-11`). Local Flutter/Docker blocked by environment (no Flutter/Docker installed, Smart App Control ON, 2.7 GB free disk).
+3. **CI verification completeness**: `backend`, `flutter`, `docker` green on `0500a88` (PR #2). `dependency-review` blocked by GitHub repository setting (dependency graph disabled).
+4. **Educational content availability**: 120 sources, 337 discovered metadata records, 0 human-approved external resources (by design — requires human legal review).
+5. **External integration readiness**: `EXAMPILOT_AI_PROVIDER=none` (no paid AI provider authorized yet).
+6. **Release build readiness**: Debug APK, unsigned Windows release, and unsigned iOS builds verified in CI for Phase 1.2; final release artifacts pending Phases 1.3–1.20.
+7. **Production deployment readiness**: Not deployed (awaiting full completion & user authorization).
+8. **Public store publication**: Not published (requires signing credentials, store accounts, and user authorization).

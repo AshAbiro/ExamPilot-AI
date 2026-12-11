@@ -101,6 +101,13 @@ class Settings(BaseSettings):
     # Optional page describing the bot, added to its User-Agent.
     discovery_contact_url: str | None = Field(default=None, pattern=r"^https://", max_length=200)
 
+    # ---- Phase 1.3 & 1.4: acquisition & preprocessing --------------------------
+    storage_root: Path = REPO_ROOT / "data"
+    acquisition_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1024, le=500 * 1024 * 1024)
+    acquisition_max_redirects: int = Field(default=3, ge=0, le=10)
+    acquisition_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
+    acquisition_read_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
+
     @field_validator("cors_allow_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

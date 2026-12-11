@@ -1,5 +1,12 @@
 """SQLAlchemy models. Importing this package registers every table on ``Base.metadata``."""
 
+from app.models.acquisition import (
+    AcquisitionJob,
+    DocumentSegment,
+    ProcessedDocument,
+    ProcessingJob,
+    ResourceArtifact,
+)
 from app.models.discovery import (
     AdminApiToken,
     ChangeEvent,
@@ -21,17 +28,22 @@ from app.models.resource import (
 )
 
 __all__ = [
+    "AcquisitionJob",
     "AdminApiToken",
     "ChangeEvent",
     "DiscoveryEvent",
     "DiscoveryJob",
     "DiscoveryRun",
+    "DocumentSegment",
     "Exam",
     "ExamSection",
     "ExamVersion",
     "LicenseEvidence",
     "PermissionChange",
+    "ProcessedDocument",
+    "ProcessingJob",
     "ResourceAcquisition",
+    "ResourceArtifact",
     "ResourceClassification",
     "ResourceLicense",
     "ResourceRecord",

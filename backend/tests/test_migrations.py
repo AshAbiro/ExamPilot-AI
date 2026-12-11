@@ -25,6 +25,11 @@ EXPECTED_TABLES = {
     "resource_records",
     "resource_acquisitions",
     "verification_records",
+    "acquisition_jobs",
+    "resource_artifacts",
+    "processing_jobs",
+    "processed_documents",
+    "document_segments",
 }
 
 
