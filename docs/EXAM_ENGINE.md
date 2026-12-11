@@ -85,6 +85,19 @@ matching.
 Code: `apps/student_app/lib/features/account/*`,
 `apps/student_app/lib/features/practice/*`.
 
+## Progress
+
+`GET /api/v1/me/progress` reports the learner's own results from submitted
+attempts only:
+- the number of submitted and unfinished attempts, and of answered questions;
+- accuracy, as points earned divided by points available;
+- accuracy by question type and by subject;
+- the 10 most recent results.
+
+When nothing has been submitted, the accuracy fields are `null` and the
+lists are empty. The app's Progress tab shows these figures, and shows an
+empty state until there is a real result.
+
 ## Privacy
 
 Attempts are included in `GET /api/v1/me/export` and are deleted with the

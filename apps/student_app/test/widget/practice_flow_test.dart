@@ -116,4 +116,41 @@ void main() {
     expect(find.text("'Enormous' means very large."), findsOneWidget);
     expect(find.text('Check answer'), findsNothing); // locked
   });
+
+  testWidgets('progress shows server-computed results after sign-in', (tester) async {
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.progress,
+      handler: (request) => switch (request.uri.path) {
+        '/api/v1/auth/login' => FakeResponse.json(200, tokenJson()),
+        '/api/v1/attempts' => FakeResponse.json(200, pageJson(<Map<String, Object?>>[])),
+        '/api/v1/me/progress' => FakeResponse.json(200, <String, Object?>{
+          'submitted_attempts': 1,
+          'unfinished_attempts': 0,
+          'answered_questions': 2,
+          'accuracy_percent': '60.0',
+          'by_question_type': <Object?>[
+            <String, Object?>{
+              'key': 'matching',
+              'label': null,
+              'questions': 1,
+              'accuracy_percent': '50.0',
+            },
+          ],
+          'by_subject': <Object?>[],
+          'recent': <Object?>[],
+        }),
+        _ => throw StateError('Unexpected request to ${request.uri}'),
+      },
+    );
+
+    expect(find.text('No progress yet'), findsOneWidget); // signed out: nothing invented
+    await signIn(tester);
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accuracy: 60.0%'), findsOneWidget);
+    expect(find.text('Matching'), findsOneWidget);
+    expect(find.text('50.0%'), findsOneWidget);
+  });
 }

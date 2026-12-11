@@ -327,3 +327,57 @@ def test_approved_questions_stay_fixed_in_started_attempts(
 
     assert attempt.items[0].question_id == original.id  # still the version that was shown
     assert attempt.items[0].question.prompt == original.prompt
+
+
+# ----------------------------------------------------------------- progress
+def test_progress_is_empty_before_any_submission(
+    api: TestClient, learner: dict[str, str], seeded_session: Session
+) -> None:
+    _bank(seeded_session)
+    _start(api, learner, mode="practice")  # started, not submitted
+    progress = api.get("/api/v1/me/progress", headers=learner).json()
+    assert progress == {
+        "submitted_attempts": 0,
+        "unfinished_attempts": 1,
+        "answered_questions": 0,
+        "accuracy_percent": None,
+        "by_question_type": [],
+        "by_subject": [],
+        "recent": [],
+    }
+
+
+def test_progress_reflects_only_submitted_results(
+    api: TestClient, learner: dict[str, str], seeded_session: Session
+) -> None:
+    _bank(seeded_session)
+    attempt = _start(api, learner, mode="diagnostic")
+    base = f"/api/v1/attempts/{attempt['id']}"
+    choice = _position_of(attempt, "multiple_choice")
+    matching = _position_of(attempt, "matching")
+    api.put(f"{base}/items/{choice}", json={"response": ["B"]}, headers=learner)
+    api.put(f"{base}/items/{matching}", json={"response": {"1": "A", "2": "A"}}, headers=learner)
+    api.post(f"{base}/submit", headers=learner)
+    _start(api, learner, mode="practice")  # unfinished: counted, not scored
+
+    progress = api.get("/api/v1/me/progress", headers=learner).json()
+    assert progress["submitted_attempts"] == 1
+    assert progress["unfinished_attempts"] == 1
+    assert progress["answered_questions"] == 2
+    assert Decimal(progress["accuracy_percent"]) == Decimal("60.0")  # 3 of 5 points
+    by_type = {row["key"]: row for row in progress["by_question_type"]}
+    assert Decimal(by_type["multiple_choice"]["accuracy_percent"]) == 100
+    assert Decimal(by_type["matching"]["accuracy_percent"]) == 50
+    assert [row["key"] for row in progress["by_subject"]] == ["english-language"]
+    assert Decimal(progress["recent"][0]["score_percent"]) == Decimal("60.0")
+
+
+def test_progress_is_private(
+    api: TestClient, learner: dict[str, str], seeded_session: Session
+) -> None:
+    _bank(seeded_session)
+    attempt = _start(api, learner, mode="diagnostic")
+    api.post(f"/api/v1/attempts/{attempt['id']}/submit", headers=learner)
+    other = _auth(_register(api, "other@example.org"))
+    assert api.get("/api/v1/me/progress", headers=other).json()["submitted_attempts"] == 0
+    assert api.get("/api/v1/me/progress").status_code == 401

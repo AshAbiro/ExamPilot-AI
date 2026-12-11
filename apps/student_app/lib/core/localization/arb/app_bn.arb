@@ -10,7 +10,7 @@
   "navSettings": "সেটিংস",
 
   "homeWelcomeTitle": "ExamPilot AI-তে স্বাগতম",
-  "homeWelcomeBody": "বাংলাদেশে IELTS ও বিশ্ববিদ্যালয় ভর্তি পরীক্ষার প্রস্তুতির সহায়ক। অ্যাপটি এখনো প্রাথমিক উন্নয়ন পর্যায়ে আছে: পরীক্ষার তালিকা ও পর্যালোচিত প্রশ্নে অনুশীলন এখন পাওয়া যাচ্ছে; এআই টিউটর ও অগ্রগতি পরবর্তী ধাপে যুক্ত হবে। প্রশ্নভান্ডার এখনো তৈরি হচ্ছে, তাই প্রশ্ন কম বা একেবারেই না-ও থাকতে পারে।",
+  "homeWelcomeBody": "বাংলাদেশে IELTS ও বিশ্ববিদ্যালয় ভর্তি পরীক্ষার প্রস্তুতির সহায়ক। অ্যাপটি এখনো প্রাথমিক উন্নয়ন পর্যায়ে আছে: পরীক্ষার তালিকা, পর্যালোচিত প্রশ্নে অনুশীলন এবং আপনার নিজের ফলাফল থেকে অগ্রগতি এখন পাওয়া যাচ্ছে; এআই টিউটর পরবর্তী ধাপে যুক্ত হবে। প্রশ্নভান্ডার এখনো তৈরি হচ্ছে, তাই প্রশ্ন কম বা একেবারেই না-ও থাকতে পারে।",
   "homeBrowseExams": "পরীক্ষাগুলো দেখুন",
   "homeServerStatus": "সার্ভারের অবস্থা",
   "homeServerStatusBody": "অ্যাপটি ExamPilot সার্ভারের সাথে যুক্ত হতে পারছে কি না যাচাই করুন।",
@@ -66,7 +66,7 @@
   "tutorUnavailableBody": "পরবর্তী ধাপে এআই টিউটর যুক্ত হবে। এই সংস্করণে কোনো এআই সেবা যুক্ত নেই, তাই আপনি যা লেখেন তা কোথাও পাঠানো হয় না।",
   "progressTitle": "অগ্রগতি",
   "progressEmptyTitle": "এখনো কোনো অগ্রগতি নেই",
-  "progressEmptyBody": "অনুশীলন শেষ করার পর আপনার ফলাফল এখানে দেখা যাবে। অনুশীলন পরবর্তী ধাপে যুক্ত হবে।",
+  "progressEmptyBody": "অনুশীলনে কোনো প্রচেষ্টা জমা দেওয়ার পর আপনার ফলাফল এখানে দেখা যাবে।",
 
   "settingsTitle": "সেটিংস",
   "settingsAppearance": "চেহারা",
@@ -274,5 +274,22 @@
   "attemptExplanation": "ব্যাখ্যা",
   "attemptSubmitAction": "জমা দিন",
   "attemptSubmitConfirmTitle": "এই প্রচেষ্টা জমা দেবেন?",
-  "attemptSubmitConfirmBody": "জমা দেওয়ার পর উত্তর বদলানো যাবে না।"
+  "attemptSubmitConfirmBody": "জমা দেওয়ার পর উত্তর বদলানো যাবে না।",
+
+  "progressSignInBody": "জমা দেওয়া প্রচেষ্টার ফলাফল দেখতে সাইন ইন করুন।",
+  "progressSubmittedAttempts": "{count, plural, other{{count}টি জমা দেওয়া প্রচেষ্টা}}",
+  "progressAnsweredQuestions": "{count, plural, other{{count}টি প্রশ্নের উত্তর দেওয়া হয়েছে}}",
+  "progressAccuracy": "নির্ভুলতা: {percent}%",
+  "progressPercent": "{percent}%",
+  "progressByType": "প্রশ্নের ধরন অনুযায়ী",
+  "progressBySubject": "বিষয় অনুযায়ী",
+  "progressRecent": "সাম্প্রতিক ফলাফল",
+  "questionTypeMultipleChoice": "বহুনির্বাচনী",
+  "questionTypeMultipleSelect": "একাধিক উত্তর",
+  "questionTypeTrueFalseNotGiven": "সত্য / মিথ্যা / উল্লেখ নেই",
+  "questionTypeYesNoNotGiven": "হ্যাঁ / না / উল্লেখ নেই",
+  "questionTypeShortAnswer": "সংক্ষিপ্ত উত্তর",
+  "questionTypeSentenceCompletion": "বাক্য সম্পূর্ণকরণ",
+  "questionTypeMatching": "মিলকরণ",
+  "questionTypeNumeric": "সংখ্যাভিত্তিক"
 }

@@ -28,7 +28,8 @@ from app.schemas.account import (
     TokenResponse,
     UserOut,
 )
-from app.services import auth_service, profile_service
+from app.schemas.progress import ProgressOut
+from app.services import auth_service, profile_service, progress_service
 from app.services.auth_service import CurrentUser, IssuedTokens
 
 router = APIRouter(tags=["account"])
@@ -144,6 +145,12 @@ def logout_all(me: Me, session: SessionDep) -> Response:
     auth_service.revoke_all_sessions(session, me.user.id, now=datetime.now(UTC))
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/me/progress", response_model=ProgressOut)
+def get_progress(me: Me, session: SessionDep) -> ProgressOut:
+    """Practice results from the learner's submitted attempts (not official scores)."""
+    return progress_service.progress(session, me.user)
 
 
 @router.get("/me", response_model=MeResponse)

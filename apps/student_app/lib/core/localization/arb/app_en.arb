@@ -11,7 +11,7 @@
   "navSettings": "Settings",
 
   "homeWelcomeTitle": "Welcome to ExamPilot AI",
-  "homeWelcomeBody": "A study companion for IELTS and university admission tests in Bangladesh. The app is in early development: the exam registry and practice with reviewed questions are available now; the AI tutor and progress tracking will follow in later phases. The question bank is still being built, so there may be few or no questions yet.",
+  "homeWelcomeBody": "A study companion for IELTS and university admission tests in Bangladesh. The app is in early development: the exam registry, practice with reviewed questions and progress from your own results are available now; the AI tutor will follow in a later phase. The question bank is still being built, so there may be few or no questions yet.",
   "homeBrowseExams": "Browse exams",
   "homeServerStatus": "Server status",
   "homeServerStatusBody": "Check whether the app can reach the ExamPilot server.",
@@ -73,7 +73,7 @@
   "tutorUnavailableBody": "The AI tutor will be added in a later phase. No AI service is connected in this version, so nothing you type is sent anywhere.",
   "progressTitle": "Progress",
   "progressEmptyTitle": "No progress yet",
-  "progressEmptyBody": "Your results will appear here after you complete practice sessions, which arrive in a later phase.",
+  "progressEmptyBody": "Your results appear here after you submit an attempt in Practice.",
 
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
@@ -298,5 +298,26 @@
   "attemptExplanation": "Explanation",
   "attemptSubmitAction": "Submit",
   "attemptSubmitConfirmTitle": "Submit this attempt?",
-  "attemptSubmitConfirmBody": "You cannot change your answers after submitting."
+  "attemptSubmitConfirmBody": "You cannot change your answers after submitting.",
+
+  "progressSignInBody": "Sign in to see results from your submitted attempts.",
+  "progressSubmittedAttempts": "{count, plural, =1{1 submitted attempt} other{{count} submitted attempts}}",
+  "@progressSubmittedAttempts": {"placeholders": {"count": {"type": "int"}}},
+  "progressAnsweredQuestions": "{count, plural, =1{1 question answered} other{{count} questions answered}}",
+  "@progressAnsweredQuestions": {"placeholders": {"count": {"type": "int"}}},
+  "progressAccuracy": "Accuracy: {percent}%",
+  "@progressAccuracy": {"placeholders": {"percent": {"type": "String"}}},
+  "progressPercent": "{percent}%",
+  "@progressPercent": {"placeholders": {"percent": {"type": "String"}}},
+  "progressByType": "By question type",
+  "progressBySubject": "By subject",
+  "progressRecent": "Recent results",
+  "questionTypeMultipleChoice": "Multiple choice",
+  "questionTypeMultipleSelect": "Multiple answers",
+  "questionTypeTrueFalseNotGiven": "True / False / Not given",
+  "questionTypeYesNoNotGiven": "Yes / No / Not given",
+  "questionTypeShortAnswer": "Short answer",
+  "questionTypeSentenceCompletion": "Sentence completion",
+  "questionTypeMatching": "Matching",
+  "questionTypeNumeric": "Numeric"
 }

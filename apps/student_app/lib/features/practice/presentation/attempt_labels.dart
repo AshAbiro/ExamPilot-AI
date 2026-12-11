@@ -60,3 +60,15 @@ String formatAnswerKey(AppLocalizations l10n, Map<String, Object?> key) {
   }
   return '';
 }
+
+String questionTypeLabel(AppLocalizations l10n, String type) => switch (type) {
+  'multiple_choice' => l10n.questionTypeMultipleChoice,
+  'multiple_select' => l10n.questionTypeMultipleSelect,
+  'true_false_not_given' => l10n.questionTypeTrueFalseNotGiven,
+  'yes_no_not_given' => l10n.questionTypeYesNoNotGiven,
+  'short_answer' => l10n.questionTypeShortAnswer,
+  'sentence_completion' => l10n.questionTypeSentenceCompletion,
+  'matching' => l10n.questionTypeMatching,
+  'numeric' => l10n.questionTypeNumeric,
+  _ => type,
+};
