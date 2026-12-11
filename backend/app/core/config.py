@@ -86,6 +86,8 @@ class Settings(BaseSettings):
     ai_provider: Literal["none", "mock"] = "none"
     ai_request_timeout_seconds: float = Field(default=30.0, gt=0, le=600)
     ai_max_retries: int = Field(default=2, ge=0, le=10)
+    # AI tutor explanations per learner per UTC day (a cost control).
+    tutor_daily_limit: int = Field(default=20, ge=1, le=1000)
 
     # ---- Phase 1.2: administration and discovery --------------------------------
     # Administrative endpoints are not mounted at all unless explicitly enabled.

@@ -5,13 +5,11 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, status
 from pydantic import BaseModel, Field
 
-from ai_engine.config import AIEngineConfig, build_gateway
-from ai_engine.gateway import AIGateway
 from app.api.admin.deps import Reviewer
-from app.api.deps import SessionDep, SettingsDep
+from app.api.deps import GatewayDep, SessionDep, get_gateway
 from app.models.enums import QuestionType
 from app.models.exam import SLUG_PATTERN
 from app.schemas.common import ERROR_RESPONSES
@@ -19,15 +17,9 @@ from app.services import generation_service
 
 router = APIRouter(prefix="/generation", responses=ERROR_RESPONSES)
 
-
-def get_gateway(settings: SettingsDep) -> AIGateway:
-    """The configured gateway. With provider "none", every call reports "unavailable"."""
-    return build_gateway(
-        AIEngineConfig(provider=settings.ai_provider, is_production=settings.is_production)
-    )
+__all__ = ["get_gateway", "router"]
 
 
-GatewayDep = Annotated[AIGateway, Depends(get_gateway)]
 Slug = Annotated[str | None, Field(pattern=SLUG_PATTERN, max_length=80)]
 
 

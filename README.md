@@ -110,6 +110,7 @@ Latest local results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 - Phase 1.5 (question bank): [questions, review and scoring](docs/QUESTION_BANK.md).
 - Phase 1.10 (exam engine) and 1.17 (study plan): [attempts, timing, results and study plan](docs/EXAM_ENGINE.md).
 - Phase 1.13 (writing practice): [tasks, drafts and reviewer feedback](docs/WRITING.md).
+- Phase 1.16 (AI tutor, backend): [explanations of revealed answers, off until a provider is authorised](docs/AI_TUTOR.md).
 - Phase 1.18 (staff administration): [learners, analytics and audit trail](docs/STAFF_ADMIN.md).
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),

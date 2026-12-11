@@ -30,6 +30,7 @@ from app.models.resource import (
     Source,
     VerificationRecord,
 )
+from app.models.tutor import TutorRequest
 from app.models.writing import WritingFeedback, WritingSubmission, WritingTask
 
 __all__ = [
@@ -62,6 +63,7 @@ __all__ = [
     "Source",
     "Subject",
     "Topic",
+    "TutorRequest",
     "User",
     "UserProfile",
     "UserSession",

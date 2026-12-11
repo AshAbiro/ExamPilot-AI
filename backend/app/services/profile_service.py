@@ -12,6 +12,7 @@ from app.core.errors import InvalidInputError
 from app.models.account import User, UserProfile, UserSession
 from app.models.attempt import Attempt
 from app.models.exam import Exam, Subject
+from app.models.tutor import TutorRequest
 from app.models.writing import WritingSubmission
 from app.schemas.account import AccountExport, ProfileOut, ProfileUpdate, UserOut
 
@@ -125,6 +126,7 @@ def export_account(session: Session, user: User, *, now: datetime | None = None)
         sessions=sessions,
         attempts=_export_attempts(session, user),
         writing=_export_writing(session, user),
+        tutor_usage=_export_tutor_usage(session, user),
     )
 
 
@@ -189,4 +191,24 @@ def _export_writing(session: Session, user: User) -> list[dict[str, Any]]:
             ),
         }
         for s in rows
+    ]
+
+
+def _export_tutor_usage(session: Session, user: User) -> list[dict[str, Any]]:
+    """Usage records only: the tutor never stores conversation text."""
+    rows = session.scalars(
+        select(TutorRequest)
+        .where(TutorRequest.user_id == user.id)
+        .order_by(TutorRequest.created_at)
+    )
+    return [
+        {
+            "created_at": r.created_at.isoformat(),
+            "attempt_item_id": str(r.attempt_item_id) if r.attempt_item_id else None,
+            "provider": r.provider,
+            "model": r.model,
+            "input_tokens": r.input_tokens,
+            "output_tokens": r.output_tokens,
+        }
+        for r in rows
     ]

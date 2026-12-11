@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from app import __version__
 from app.api.deps import SettingsDep
-from app.api.v1 import account, attempts, exams, resources, sources, writing
+from app.api.v1 import account, attempts, exams, resources, sources, tutor, writing
 from app.schemas.system import VersionResponse
 
 api_router = APIRouter()
@@ -22,4 +22,5 @@ api_router.include_router(attempts.router)
 api_router.include_router(exams.router)
 api_router.include_router(resources.router)
 api_router.include_router(sources.router)
+api_router.include_router(tutor.router)
 api_router.include_router(writing.router)

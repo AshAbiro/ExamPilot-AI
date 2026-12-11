@@ -124,3 +124,4 @@ class AccountExport(BaseModel):
     sessions: list[dict[str, Any]]
     attempts: list[dict[str, Any]] = []
     writing: list[dict[str, Any]] = []
+    tutor_usage: list[dict[str, Any]] = []

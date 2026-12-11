@@ -8,6 +8,9 @@ from typing import Annotated
 from fastapi import Depends, Query, Request
 from sqlalchemy.orm import Session, sessionmaker
 
+from ai_engine.config import AIEngineConfig, build_gateway
+from ai_engine.gateway import AIGateway
+from ai_engine.retry import RetryPolicy
 from app.core.config import Settings
 from app.schemas.common import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, PageParams
 
@@ -35,3 +38,18 @@ def get_page_params(
 SessionDep = Annotated[Session, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings_dep)]
 PageParamsDep = Annotated[PageParams, Depends(get_page_params)]
+
+
+def get_gateway(settings: SettingsDep) -> AIGateway:
+    """The configured AI gateway. With provider "none", every call reports "unavailable"."""
+    return build_gateway(
+        AIEngineConfig(
+            provider=settings.ai_provider,
+            timeout_seconds=settings.ai_request_timeout_seconds,
+            retry=RetryPolicy(max_attempts=settings.ai_max_retries + 1),
+            is_production=settings.is_production,
+        )
+    )
+
+
+GatewayDep = Annotated[AIGateway, Depends(get_gateway)]
