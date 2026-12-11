@@ -1,0 +1,204 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:student_app/core/routing/routes.dart';
+
+import '../support/fake_http.dart';
+import '../support/fixtures.dart';
+import '../support/practice_fixtures.dart';
+import '../support/test_app.dart';
+
+Map<String, Object?> _question(String id, String prompt) => <String, Object?>{
+  'id': id,
+  'language': 'en',
+  'origin': 'original',
+  'source_resource_id': null,
+  'source_reference': null,
+  'ai_model': null,
+  'ai_prompt_version': null,
+  'status': 'pending_review',
+  'created_by': 'alice',
+  'reviewed_by': null,
+  'reviewed_at': null,
+  'review_notes': null,
+  'question_type': 'multiple_choice',
+  'prompt': prompt,
+  'answer_spec': <String, Object?>{
+    'correct': <String>['B'],
+  },
+  'explanation': "'Enormous' means very large.",
+  'difficulty': 3,
+  'points': 1,
+  'exam_id': null,
+  'subject_id': null,
+  'topic_id': null,
+  'section_slug': null,
+  'passage_id': null,
+  'version': 1,
+  'supersedes_id': null,
+  'options': <Map<String, Object?>>[
+    <String, Object?>{'key': 'A', 'text': 'tiny', 'position': 1},
+    <String, Object?>{'key': 'B', 'text': 'enormous', 'position': 2},
+  ],
+};
+
+Future<void> _enterToken(WidgetTester tester) async {
+  await tester.enterText(find.widgetWithText(TextField, 'Staff token'), 'staff-secret');
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('staff tools open from settings and report a disabled API honestly', (tester) async {
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.settings,
+      handler: (request) => switch (request.uri.path) {
+        '/api/v1/admin/me' => errorEnvelope(404, 'not_found', 'Not found.'),
+        _ => throw StateError('Unexpected request to ${request.uri}'),
+      },
+    );
+    final tile = find.text('Staff tools');
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+
+    await _enterToken(tester);
+
+    expect(find.text('The administrative API is not enabled on this server.'), findsOneWidget);
+    expect(find.text('Review'), findsNothing);
+  });
+
+  testWidgets('reviewers reject with a reason and approve from the queue', (tester) async {
+    final decisions = <String, Map<String, Object?>>{};
+    var pending = <Map<String, Object?>>[
+      _question('q-1', 'Which word means very small?'),
+      _question('q-2', 'Which word means very large?'),
+    ];
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.staff,
+      handler: (request) {
+        final path = request.uri.path;
+        if (path == '/api/v1/admin/me') {
+          expect(request.headers['Authorization'], 'Bearer staff-secret');
+          return FakeResponse.json(200, <String, Object?>{'name': 'editor', 'role': 'reviewer'});
+        }
+        if (path == '/api/v1/admin/questions') {
+          expect(request.uri.queryParameters['status'], 'pending_review');
+          return FakeResponse.json(200, pageJson(pending));
+        }
+        final review = RegExp(r'^/api/v1/admin/questions/(q-\d)/review$').firstMatch(path);
+        if (review != null) {
+          final id = review.group(1)!;
+          decisions[id] = requestBody(request);
+          pending = pending.where((q) => q['id'] != id).toList();
+          return FakeResponse.json(200, _question(id, 'reviewed'));
+        }
+        throw StateError('Unexpected request to ${request.method} ${request.uri}');
+      },
+    );
+
+    await _enterToken(tester);
+    expect(find.text('Signed in as editor (reviewer)'), findsOneWidget);
+    expect(find.text('2 questions are waiting for review'), findsOneWidget);
+    expect(find.text('Correct answer: B'), findsNWidgets(2));
+
+    final reject = find.widgetWithText(OutlinedButton, 'Reject').first;
+    await tester.ensureVisible(reject);
+    await tester.pumpAndSettle();
+    await tester.tap(reject);
+    await tester.pumpAndSettle();
+    final confirm = find.widgetWithText(FilledButton, 'Confirm');
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull); // a reason is required
+    await tester.enterText(find.widgetWithText(TextField, 'Reason'), 'Two options are correct.');
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(decisions['q-1'], <String, Object?>{
+      'approve': false,
+      'notes': 'Two options are correct.',
+    });
+    expect(find.text('1 question is waiting for review'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5)); // let the snack bar go
+    await tester.pumpAndSettle();
+    final approve = find.widgetWithText(FilledButton, 'Approve');
+    await tester.ensureVisible(approve);
+    await tester.pumpAndSettle();
+    await tester.tap(approve);
+    await tester.pumpAndSettle();
+    expect(decisions['q-2'], <String, Object?>{'approve': true});
+    expect(find.text('Nothing to review'), findsOneWidget);
+  });
+
+  testWidgets('admins see real counts and disable a learner with a reason', (tester) async {
+    Map<String, Object?>? disabled;
+    var status = 'active';
+    await pumpTestApp(
+      tester,
+      initialLocation: AppRoutes.staff,
+      handler: (request) => switch (request.uri.path) {
+        '/api/v1/admin/me' => FakeResponse.json(200, <String, Object?>{
+          'name': 'owner',
+          'role': 'admin',
+        }),
+        '/api/v1/admin/questions' => FakeResponse.json(200, pageJson(<Map<String, Object?>>[])),
+        '/api/v1/admin/analytics/overview' => FakeResponse.json(200, <String, Object?>{
+          'learners_total': 12,
+          'learners_disabled': 1,
+          'learners_new_30_days': 5,
+          'learners_active_7_days': 4,
+          'learners_active_30_days': 9,
+          'attempts_started': 30,
+          'attempts_submitted': 25,
+          'attempts_auto_submitted': 2,
+          'submitted_by_mode': <String, Object?>{'practice': 25},
+          'questions_by_status': <String, Object?>{'approved': 40},
+          'accuracy_percent': '64.5',
+          'daily': <Object?>[],
+        }),
+        '/api/v1/admin/learners' => FakeResponse.json(
+          200,
+          pageJson(<Map<String, Object?>>[
+            <String, Object?>{
+              'id': 'u-1',
+              'email': 'rumi@example.org',
+              'display_name': 'Rumi',
+              'status': status,
+              'created_at': '2026-12-01T08:00:00Z',
+              'last_login_at': null,
+              'submitted_attempts': 3,
+            },
+          ]),
+        ),
+        '/api/v1/admin/learners/u-1/disable' => () {
+          disabled = requestBody(request);
+          status = 'disabled';
+          return FakeResponse.json(200, <String, Object?>{});
+        }(),
+        _ => throw StateError('Unexpected request to ${request.method} ${request.uri}'),
+      },
+    );
+    await _enterToken(tester);
+
+    await tester.tap(find.widgetWithText(Tab, 'Analytics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accuracy on submitted answers: 64.5%'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('40'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(Tab, 'Learners'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('rumi@example.org · active · 3 submitted attempts'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Disable'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Reason'), 'Shared account');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(disabled, <String, Object?>{'reason': 'Shared account'});
+    expect(find.textContaining('rumi@example.org · disabled'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Enable'), findsOneWidget);
+  });
+}

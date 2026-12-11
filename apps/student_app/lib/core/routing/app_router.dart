@@ -18,6 +18,7 @@ import '../../features/resources/presentation/resources_screen.dart';
 import '../../features/resources/presentation/source_detail_screen.dart';
 import '../../features/resources/presentation/sources_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/staff/presentation/staff_screen.dart';
 import '../../features/writing/presentation/writing_editor_screen.dart';
 import '../../features/writing/presentation/writing_screen.dart';
 import '../../shared/widgets/not_found_screen.dart';
@@ -95,6 +96,7 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.home}) {
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(path: AppRoutes.account, builder: (context, state) => const AccountScreen()),
+      GoRoute(path: AppRoutes.staff, builder: (context, state) => const StaffScreen()),
       GoRoute(
         path: AppRoutes.serverStatus,
         builder: (context, state) => const ServerStatusScreen(),

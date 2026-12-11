@@ -36,9 +36,28 @@ Code: `backend/app/api/admin/staff.py`,
 `backend/app/services/analytics_service.py`,
 `backend/app/services/audit_service.py`, migration `0007`.
 
+## Staff tools in the app
+
+Settings → **Staff tools** opens the staff screens. Staff enter a token
+issued with the admin command-line tool. The app checks it with
+`GET /api/v1/admin/me`, keeps it in memory only, and forgets it when the app
+closes or on **Sign out**. The administrative API is off by default and
+accepts local connections only, so these screens work only when the app runs
+on the server's machine (for example, the Windows build). If the API is not
+enabled, the screen says so.
+
+| Tab | What it does | Role |
+|---|---|---|
+| Review | Pending questions with options, answer key, explanation and author (AI-drafted ones are labelled with the model). Approve, or reject with a written reason. The server still enforces the four-eyes rule. | Viewer reads; reviewer decides |
+| Analytics | The overview counts from real rows: learners, attempts, accuracy, questions by status. | Viewer |
+| Learners | Search, then disable or enable with a reason (3 to 500 characters). Disabling signs the learner out everywhere. | Admin |
+
+The roles shown in the app are only hints for the layout: every action is
+checked again by the server. Tests: `apps/student_app/test/widget/staff_flow_test.dart`.
+
 ## Not done yet
 
-- A web dashboard for staff. The API is complete, but there is no staff
-  user interface yet.
+- Staff screens for passages, writing feedback, resource rights, the audit
+  trail and per-question statistics: these are API-only for now.
 - Resource-rights decisions are recorded in their own history table
   (`permission_changes`), not in this audit trail.
