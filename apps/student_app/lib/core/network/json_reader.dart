@@ -49,6 +49,12 @@ class JsonReader {
     };
   }
 
+  /// Any JSON value (or null), for free-form fields such as a learner's answer.
+  Object? raw(String key) => _json[key];
+
+  /// A JSON object kept as a map, for free-form objects such as answer keys.
+  Map<String, Object?> rawObject(String key) => _required<Map<String, Object?>>(key);
+
   JsonReader? optionalObject(String key) {
     final value = _json[key];
     if (value == null) {

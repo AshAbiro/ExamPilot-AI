@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_shell.dart';
+import '../../features/account/presentation/sign_in_screen.dart';
 import '../../features/ai_tutor/presentation/tutor_screen.dart';
 import '../../features/backend_status/presentation/server_status_screen.dart';
 import '../../features/exams/presentation/exam_detail_screen.dart';
 import '../../features/exams/presentation/exams_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/practice/presentation/attempt_screen.dart';
 import '../../features/practice/presentation/practice_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/resources/presentation/resource_detail_screen.dart';
@@ -51,6 +53,13 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.home}) {
               GoRoute(
                 path: AppRoutes.practice,
                 builder: (context, state) => const PracticeScreen(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'attempts/:id',
+                    builder: (context, state) =>
+                        AttemptScreen(attemptId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),
@@ -70,6 +79,7 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.home}) {
         ],
       ),
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
       GoRoute(
         path: AppRoutes.serverStatus,
         builder: (context, state) => const ServerStatusScreen(),

@@ -66,6 +66,10 @@ class ItemView(BaseModel):
     question_type: QuestionType
     prompt: str
     options: list[OptionView]
+    match_items: list[str] = Field(
+        default_factory=list[str],
+        description="For matching questions: the item labels to match (never their answers).",
+    )
     points: int
     language: StudyLanguage
     origin: PracticeContentOrigin

@@ -11,6 +11,8 @@ from app.api.deps import PageParamsDep, SessionDep
 from app.api.v1.account import Me
 from app.core.errors import ConflictError
 from app.models.attempt import Attempt, AttemptItem
+from app.models.content import Question
+from app.models.enums import QuestionType
 from app.schemas.attempt import (
     AnswerRequest,
     AttemptCreate,
@@ -46,6 +48,14 @@ def _summary_fields(attempt: Attempt) -> dict[str, object]:
     }
 
 
+def _match_items(question: Question) -> list[str]:
+    """Item labels of a matching question, in natural order ("2" before "10")."""
+    if question.question_type is not QuestionType.MATCHING:
+        return []
+    labels: list[str] = list(question.answer_spec["pairs"])
+    return sorted(labels, key=lambda label: (len(label), label))
+
+
 def _item(attempt: Attempt, item: AttemptItem) -> ItemView:
     question = item.question
     feedback = None
@@ -63,6 +73,7 @@ def _item(attempt: Attempt, item: AttemptItem) -> ItemView:
         question_type=question.question_type,
         prompt=question.prompt,
         options=[OptionView(key=o.key, text=o.text) for o in question.options],
+        match_items=_match_items(question),
         points=item.points,
         language=question.language,
         origin=question.origin,

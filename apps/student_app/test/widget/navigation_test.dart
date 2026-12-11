@@ -36,7 +36,8 @@ void main() {
 
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();
-    expect(find.text('Practice is not available yet'), findsOneWidget);
+    // Practice needs an account; signed out, it only offers sign-in.
+    expect(find.text('Sign in to practise'), findsOneWidget);
 
     await tester.tap(find.text('AI Tutor'));
     await tester.pumpAndSettle();

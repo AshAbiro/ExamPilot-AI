@@ -66,6 +66,25 @@ Answer shapes: a list of option keys for choice questions; `"true"`, `"false"`,
 an object of item to option key for matching; and a number or numeric string
 for numeric questions.
 
+## App (Flutter)
+
+The Practice tab asks the learner to sign in. Once signed in, they choose a
+mode, the number of questions and, for timed and mock attempts, a time limit.
+They can then answer each question type: chips for choice and true/false
+questions, a text field for short and numeric answers, and dropdowns for
+matching.
+
+- Practice mode has a "Check answer" button. Other modes have "Save answer".
+- Submitting asks for confirmation, then shows the server's score with the
+  practice-score notice, plus each answer key and explanation.
+- AI-generated questions and passages are labelled as such.
+- When an access token expires, the app refreshes it once and retries. If
+  several requests fail at the same time, they share one refresh, because
+  reusing a refresh token makes the server end every session.
+
+Code: `apps/student_app/lib/features/account/*`,
+`apps/student_app/lib/features/practice/*`.
+
 ## Privacy
 
 Attempts are included in `GET /api/v1/me/export` and are deleted with the
@@ -73,7 +92,8 @@ account.
 
 ## Not done yet
 
-- Flutter screens for taking attempts.
+- A countdown timer in the app. The app shows when time ends, and the server
+  enforces the deadline.
 - Band estimates. These need validated conversion tables from official
   sources, and must be labelled as estimates.
 - Section structure, audio playback rules and per-section timing for IELTS

@@ -60,4 +60,8 @@ learner's data.
   is authorised, a forgotten password cannot be recovered by the learner,
   and the app must not show a reset option that doesn't work.
 - **E-mail verification:** needs the same e-mail service.
-- **Flutter sign-in screens:** planned in Phase 1.8.
+- **Staying signed in across app restarts:** the app has sign-in and
+  registration screens, but keeps tokens in memory only, so learners sign in
+  again after restarting it. Persisting the refresh token needs platform
+  secure storage (Keychain or Keystore), which is not added yet.
+- **Profile and onboarding screens in the app:** not built yet.

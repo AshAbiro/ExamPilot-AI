@@ -108,6 +108,8 @@ def test_answer_keys_are_hidden_until_revealed(
     assert "explanation" not in text
     assert all(i["feedback"] is None for i in attempt["items"])
     assert '"pairs"' not in text
+    matching = next(i for i in attempt["items"] if i["question_type"] == "matching")
+    assert matching["match_items"] == ["1", "2"]  # labels to match, not their answers
     assert '"correct": [' not in text
     assert attempt["score_notice"].startswith("Practice score")
 
