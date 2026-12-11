@@ -79,7 +79,7 @@ need the `reviewer` role; reading needs `viewer`.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/v1/admin/questions` | List; filter by `status`, `origin`, `exam`, `passage_id` |
+| `GET /api/v1/admin/questions` | List; filter by `status`, `origin`, `exam`, `passage_id`; search with `q` |
 | `GET /api/v1/admin/questions/{id}` | One question with options and answer key |
 | `POST /api/v1/admin/questions` | Create a draft |
 | `PUT /api/v1/admin/questions/{id}` | Edit a draft or rejected question |
@@ -87,9 +87,23 @@ need the `reviewer` role; reading needs `viewer`.
 | `POST /api/v1/admin/questions/{id}/review` | `{"approve": true\|false, "notes": "..."}` |
 | `POST /api/v1/admin/questions/{id}/revise` | New draft version of an approved question |
 | `POST /api/v1/admin/questions/{id}/retire` | Withdraw an approved question |
-| `GET /api/v1/admin/passages`, `GET /api/v1/admin/passages/{id}` | List and read passages |
+| `GET /api/v1/admin/passages`, `GET /api/v1/admin/passages/{id}` | List (search with `q`) and read passages |
 | `POST /api/v1/admin/passages` | Create a passage (starts in `pending_review`) |
 | `POST /api/v1/admin/passages/{id}/review` | Approve or reject a passage |
+
+### Search
+
+`q` is a full-text search: over the prompt and explanation for questions,
+and over the title and body for passages. It uses web-search syntax:
+`"quoted phrase"`, `or`, and `-word` to exclude a word. Results are ranked by
+relevance, then newest first. The text configuration is PostgreSQL's
+language-neutral `simple`: words are split on spaces and punctuation and are
+not stemmed, so English and Bangla are matched the same way, but `trees` does
+not match `tree`. The search text is passed to the database as a parameter,
+never as SQL, and is at most 200 characters. There is no index yet: a scan is
+fast at the bank's current size. Add a GIN expression index if it grows to
+hundreds of thousands of rows. Tests: `test_staff_search_*` in
+`backend/tests/test_question_bank.py`.
 
 ## Not done yet
 
@@ -97,9 +111,9 @@ need the `reviewer` role; reading needs `viewer`.
   unlicensed sources.
 - AI question generation (Phase 1.6) needs an authorised AI provider and
   budget.
-- Keyword and semantic retrieval over the knowledge base (the rest of
-  Phase 1.5).
-- Learner-facing practice and exam endpoints (Phase 1.10).
+- Semantic (embedding) retrieval and retrieval over processed resource
+  documents: both need an authorised embedding provider. Staff keyword
+  search is done (above).
 
 ## AI-drafted questions (Phase 1.6)
 

@@ -22,6 +22,7 @@ from app.models.enums import (
     PermissionStatus,
     PracticeContentOrigin,
     QuestionType,
+    StudyLanguage,
 )
 from app.models.resource import ResourceRecord
 from app.services import question_service as qs
@@ -328,3 +329,54 @@ def test_admin_api_passages(api: TestClient, seeded_session: Session) -> None:
     assert rejected.json()["status"] == "rejected"
     listed = api.get("/api/v1/admin/passages?status=rejected", headers=reviewer).json()
     assert listed["total"] == 1
+
+
+def test_staff_search_ranks_matches_and_accepts_bangla(
+    api: TestClient, seeded_session: Session
+) -> None:
+    _pending(seeded_session, explanation="'Enormous' means very large.")
+    _pending(
+        seeded_session,
+        prompt="Which word means 'very small'?",
+        explanation="'Tiny' means very small; small things are not large.",
+    )
+    _pending(
+        seeded_session,
+        prompt="কোন শব্দের অর্থ 'খুব বড়'?",
+        explanation="'বিশাল' মানে খুব বড়।",
+        language=StudyLanguage.BN,
+    )
+    viewer = _token(seeded_session, AdminRole.VIEWER)
+
+    def prompts(query: str) -> list[str]:
+        response = api.get("/api/v1/admin/questions", params={"q": query}, headers=viewer)
+        assert response.status_code == 200, response.text
+        return [item["prompt"] for item in response.json()["items"]]
+
+    # The prompt that says "large" ranks above the one whose explanation does.
+    assert prompts("large") == ["Which word means 'very large'?", "Which word means 'very small'?"]
+    assert prompts('"very small"') == ["Which word means 'very small'?"]
+    assert prompts("large -small") == ["Which word means 'very large'?"]
+    assert prompts("খুব") == ["কোন শব্দের অর্থ 'খুব বড়'?"]
+    assert prompts("nonexistentword") == []
+    assert prompts("'); drop table questions; --") == []  # treated as text, not SQL
+    too_long = api.get("/api/v1/admin/questions", params={"q": "x" * 201}, headers=viewer)
+    assert too_long.status_code == 422
+    assert len(prompts("which")) == 2  # unchanged bank, nothing dropped
+
+
+def test_staff_search_covers_passage_titles_and_bodies(
+    api: TestClient, seeded_session: Session
+) -> None:
+    author = _token(seeded_session, AdminRole.REVIEWER, "writer")
+    for title, body in (("Urban trees", "Trees cool cities."), ("Rivers", "Deltas form slowly.")):
+        created = api.post(
+            "/api/v1/admin/passages",
+            json={"title": title, "body": body, "origin": "original"},
+            headers=author,
+        )
+        assert created.status_code == 201, created.text
+    found = api.get("/api/v1/admin/passages", params={"q": "cities"}, headers=author).json()
+    assert [p["title"] for p in found["items"]] == ["Urban trees"]
+    by_title = api.get("/api/v1/admin/passages", params={"q": "rivers"}, headers=author).json()
+    assert [p["title"] for p in by_title["items"]] == ["Rivers"]

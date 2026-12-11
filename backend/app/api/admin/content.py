@@ -24,6 +24,10 @@ from app.services import question_service as qs
 router = APIRouter()
 
 StatusQuery = Annotated[ContentStatus | None, Query(alias="status")]
+# Full-text search (web-search syntax: "quoted phrase", or, -word).
+SearchQuery = Annotated[
+    str | None, Query(min_length=1, max_length=qs.MAX_SEARCH_CHARS, description="Search text")
+]
 
 
 def _input(body: QuestionIn) -> qs.QuestionInput:
@@ -46,6 +50,7 @@ def list_questions(
     origin: PracticeContentOrigin | None = None,
     exam: Annotated[str | None, Query(pattern=SLUG_PATTERN, max_length=80)] = None,
     passage_id: uuid.UUID | None = None,
+    q: SearchQuery = None,
 ) -> Page[QuestionOut]:
     rows, total = qs.list_questions(
         session,
@@ -54,6 +59,7 @@ def list_questions(
         origin=origin,
         exam_slug=exam,
         passage_id=passage_id,
+        text=q,
     )
     return Page[QuestionOut].build([_out(q) for q in rows], total, page_params)
 
@@ -137,9 +143,13 @@ def retire_question(
 # ----------------------------------------------------------------- passages
 @router.get("/passages", response_model=Page[PassageOut])
 def list_passages(
-    _: Viewer, session: SessionDep, page_params: PageParamsDep, status_filter: StatusQuery = None
+    _: Viewer,
+    session: SessionDep,
+    page_params: PageParamsDep,
+    status_filter: StatusQuery = None,
+    q: SearchQuery = None,
 ) -> Page[PassageOut]:
-    rows, total = qs.list_passages(session, page_params, status=status_filter)
+    rows, total = qs.list_passages(session, page_params, status=status_filter, text=q)
     items = [PassageOut.model_validate(p) for p in rows]
     return Page[PassageOut].build(items, total, page_params)
 

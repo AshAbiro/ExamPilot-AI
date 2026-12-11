@@ -22,9 +22,9 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Final
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, literal_column, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import ConflictError, InvalidInputError, NotFoundError, PolicyViolationError
@@ -375,6 +375,20 @@ def review_passage(
 
 # ----------------------------------------------------------------- listings
 
+MAX_SEARCH_CHARS: Final = 200
+# Language-neutral: splits on spaces and punctuation, no stemming, so English
+# and Bangla text are matched the same way. No index: a scan is fast at the
+# bank's size; add a GIN expression index if the bank grows large.
+_SEARCH_CONFIG: ColumnElement[Any] = literal_column("'simple'::regconfig")
+
+
+def _search(document: ColumnElement[str], text: str) -> tuple[ColumnElement[bool], Any]:
+    """Full-text match and rank for a staff search (web-search syntax:
+    quoted phrases, ``or``, ``-word``)."""
+    vector = func.to_tsvector(_SEARCH_CONFIG, document)
+    query = func.websearch_to_tsquery(_SEARCH_CONFIG, text)
+    return vector.op("@@")(query), func.ts_rank(vector, query)
+
 
 def list_questions(
     session: Session,
@@ -384,8 +398,15 @@ def list_questions(
     origin: PracticeContentOrigin | None = None,
     exam_slug: str | None = None,
     passage_id: uuid.UUID | None = None,
+    text: str | None = None,
 ) -> tuple[list[Question], int]:
     query = select(Question)
+    order: list[Any] = [Question.created_at.desc(), Question.id]
+    if text:
+        document = Question.prompt + " " + func.coalesce(Question.explanation, "")
+        match, rank = _search(document, text)
+        query = query.where(match)
+        order = [rank.desc(), *order]
     if status is not None:
         query = query.where(Question.status == status)
     if origin is not None:
@@ -397,7 +418,7 @@ def list_questions(
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = session.scalars(
         query.options(selectinload(Question.options))
-        .order_by(Question.created_at.desc(), Question.id)
+        .order_by(*order)
         .offset(params.offset)
         .limit(params.page_size)
     ).all()
@@ -412,15 +433,22 @@ def get_passage(session: Session, passage_id: uuid.UUID) -> Passage:
 
 
 def list_passages(
-    session: Session, params: PageParams, *, status: ContentStatus | None = None
+    session: Session,
+    params: PageParams,
+    *,
+    status: ContentStatus | None = None,
+    text: str | None = None,
 ) -> tuple[list[Passage], int]:
     query = select(Passage)
+    order: list[Any] = [Passage.created_at.desc(), Passage.id]
     if status is not None:
         query = query.where(Passage.status == status)
+    if text:
+        match, rank = _search(Passage.title + " " + Passage.body, text)
+        query = query.where(match)
+        order = [rank.desc(), *order]
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = session.scalars(
-        query.order_by(Passage.created_at.desc(), Passage.id)
-        .offset(params.offset)
-        .limit(params.page_size)
+        query.order_by(*order).offset(params.offset).limit(params.page_size)
     ).all()
     return list(rows), total
