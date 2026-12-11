@@ -98,7 +98,8 @@ class AttemptItem(UUIDPrimaryKeyMixin, Base):
     )
     position: Mapped[int] = mapped_column(SmallInteger)
     points: Mapped[int] = mapped_column(Integer)
-    response: Mapped[Any | None] = mapped_column(JSONB)
+    # none_as_null: a cleared answer is SQL NULL, so "answered" queries can use IS NOT NULL.
+    response: Mapped[Any | None] = mapped_column(JSONB(none_as_null=True))
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     score_fraction: Mapped[Decimal | None] = mapped_column(Numeric(5, 4))

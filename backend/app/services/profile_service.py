@@ -12,6 +12,7 @@ from app.core.errors import InvalidInputError
 from app.models.account import User, UserProfile, UserSession
 from app.models.attempt import Attempt
 from app.models.exam import Exam, Subject
+from app.models.writing import WritingSubmission
 from app.schemas.account import AccountExport, ProfileOut, ProfileUpdate, UserOut
 
 
@@ -123,6 +124,7 @@ def export_account(session: Session, user: User, *, now: datetime | None = None)
         profile=profile_out(session, get_profile(session, user)),
         sessions=sessions,
         attempts=_export_attempts(session, user),
+        writing=_export_writing(session, user),
     )
 
 
@@ -152,4 +154,39 @@ def _export_attempts(session: Session, user: User) -> list[dict[str, Any]]:
             ],
         }
         for a in attempts
+    ]
+
+
+def _export_writing(session: Session, user: User) -> list[dict[str, Any]]:
+    rows = session.scalars(
+        select(WritingSubmission)
+        .where(WritingSubmission.user_id == user.id)
+        .order_by(WritingSubmission.started_at)
+    )
+    return [
+        {
+            "id": str(s.id),
+            "task_id": str(s.task_id),
+            "task_title": s.task.title,
+            "status": s.status.value,
+            "body": s.body,
+            "word_count": s.word_count,
+            "started_at": s.started_at.isoformat(),
+            "submitted_at": s.submitted_at.isoformat() if s.submitted_at else None,
+            "feedback": (
+                {
+                    "created_at": s.feedback.created_at.isoformat(),
+                    "overall": s.feedback.overall,
+                    "comments": s.feedback.comments,
+                    "estimated_band": (
+                        str(s.feedback.estimated_band)
+                        if s.feedback.estimated_band is not None
+                        else None
+                    ),
+                }
+                if s.feedback is not None
+                else None
+            ),
+        }
+        for s in rows
     ]

@@ -16,6 +16,8 @@ from fastapi import APIRouter, Path, Query, Request, status
 
 from app.api.admin.content import router as content_router
 from app.api.admin.deps import Operator, Reviewer, Viewer
+from app.api.admin.staff import router as staff_router
+from app.api.admin.writing import router as writing_router
 from app.api.deps import PageParamsDep, SessionDep, SettingsDep
 from app.core.errors import PolicyViolationError
 from app.models.acquisition import AcquisitionJob, ProcessedDocument, ResourceArtifact
@@ -546,3 +548,5 @@ def list_acquisition_jobs(
 
 
 router.include_router(content_router)
+router.include_router(staff_router)
+router.include_router(writing_router)

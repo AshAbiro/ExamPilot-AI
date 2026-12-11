@@ -75,6 +75,10 @@ questions, a text field for short and numeric answers, and dropdowns for
 matching.
 
 - Practice mode has a "Check answer" button. Other modes have "Save answer".
+- Timed and mock attempts show a countdown and the time the attempt ends.
+  The countdown uses the device clock; the server enforces the real
+  deadline. At zero, the app reloads the attempt, and the server submits it
+  as of the deadline and shows the result.
 - Submitting asks for confirmation, then shows the server's score with the
   practice-score notice, plus each answer key and explanation.
 - AI-generated questions and passages are labelled as such.
@@ -141,8 +145,6 @@ account.
 
 ## Not done yet
 
-- A countdown timer in the app. The app shows when time ends, and the server
-  enforces the deadline.
 - Band estimates. These need validated conversion tables from official
   sources, and must be labelled as estimates.
 - Section structure, audio playback rules and per-section timing for IELTS

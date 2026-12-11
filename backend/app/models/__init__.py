@@ -9,6 +9,7 @@ from app.models.acquisition import (
     ResourceArtifact,
 )
 from app.models.attempt import Attempt, AttemptItem
+from app.models.audit import AdminAuditEvent
 from app.models.content import Passage, Question, QuestionOption
 from app.models.discovery import (
     AdminApiToken,
@@ -29,10 +30,12 @@ from app.models.resource import (
     Source,
     VerificationRecord,
 )
+from app.models.writing import WritingFeedback, WritingSubmission, WritingTask
 
 __all__ = [
     "AcquisitionJob",
     "AdminApiToken",
+    "AdminAuditEvent",
     "Attempt",
     "AttemptItem",
     "ChangeEvent",
@@ -63,5 +66,8 @@ __all__ = [
     "UserProfile",
     "UserSession",
     "VerificationRecord",
+    "WritingFeedback",
+    "WritingSubmission",
+    "WritingTask",
     "exam_subjects",
 ]

@@ -429,3 +429,10 @@ class AttemptMode(StrEnum):
 class AttemptStatus(StrEnum):
     IN_PROGRESS = "in_progress"
     SUBMITTED = "submitted"  # by the learner, or automatically when the deadline passed
+
+
+class WritingSubmissionStatus(StrEnum):
+    """A learner's written response: editable as a draft, fixed once submitted."""
+
+    DRAFT = "draft"
+    SUBMITTED = "submitted"

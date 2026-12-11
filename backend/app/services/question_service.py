@@ -93,7 +93,7 @@ def _resolve_taxonomy(session: Session, question: Question, data: QuestionInput)
             raise InvalidInputError(f"Unknown topic '{data.topic_slug}' for that subject.")
 
 
-def _check_provenance(session: Session, data: QuestionInput) -> None:
+def check_provenance(session: Session, data: QuestionInput) -> None:
     if data.origin is PracticeContentOrigin.LICENSED_RESOURCE:
         if data.source_resource_id is None:
             raise InvalidInputError("Content from a resource must name that resource.")
@@ -121,7 +121,7 @@ def _apply(session: Session, question: Question, data: QuestionInput) -> None:
     keys = [o.key for o in data.options]
     if len(set(keys)) != len(keys):
         raise InvalidInputError("Option keys must be unique.")
-    _check_provenance(session, data)
+    check_provenance(session, data)
     _resolve_taxonomy(session, question, data)
     question.answer_spec = validate_answer_spec(data.question_type, data.answer_spec, keys)
     question.question_type = data.question_type
@@ -319,7 +319,7 @@ def create_passage(
         ai_model=ai_model,
         ai_prompt_version=ai_prompt_version,
     )
-    _check_provenance(session, probe)
+    check_provenance(session, probe)
     if not title.strip() or not body.strip():
         raise InvalidInputError("A passage needs a title and a body.")
     passage = Passage(

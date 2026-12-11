@@ -18,6 +18,7 @@ from app.models.enums import ContentStatus, PracticeContentOrigin
 from app.models.exam import SLUG_PATTERN
 from app.schemas.common import NOT_FOUND_RESPONSE, Page
 from app.schemas.content import ContentReview, PassageIn, PassageOut, QuestionIn, QuestionOut
+from app.services import audit_service
 from app.services import question_service as qs
 
 router = APIRouter()
@@ -92,6 +93,14 @@ def review_question(
     question = qs.review_question(
         session, question_id, reviewer=principal.actor, approve=body.approve, notes=body.notes
     )
+    audit_service.record(
+        session,
+        actor=principal.actor,
+        action="question.approve" if body.approve else "question.reject",
+        target_type="question",
+        target_id=question.id,
+        detail={"notes": body.notes},
+    )
     session.commit()
     return _out(question)
 
@@ -110,8 +119,17 @@ def revise_question(
 
 
 @router.post("/questions/{question_id}/retire", response_model=QuestionOut)
-def retire_question(_: Reviewer, session: SessionDep, question_id: uuid.UUID) -> QuestionOut:
+def retire_question(
+    principal: Reviewer, session: SessionDep, question_id: uuid.UUID
+) -> QuestionOut:
     question = qs.retire_question(session, question_id)
+    audit_service.record(
+        session,
+        actor=principal.actor,
+        action="question.retire",
+        target_type="question",
+        target_id=question.id,
+    )
     session.commit()
     return _out(question)
 
@@ -144,6 +162,14 @@ def review_passage(
 ) -> PassageOut:
     passage = qs.review_passage(
         session, passage_id, reviewer=principal.actor, approve=body.approve, notes=body.notes
+    )
+    audit_service.record(
+        session,
+        actor=principal.actor,
+        action="passage.approve" if body.approve else "passage.reject",
+        target_type="passage",
+        target_id=passage.id,
+        detail={"notes": body.notes},
     )
     session.commit()
     return PassageOut.model_validate(passage)

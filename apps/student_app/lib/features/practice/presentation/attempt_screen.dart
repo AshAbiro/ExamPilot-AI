@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,7 +86,10 @@ class _AttemptBody extends ConsumerWidget {
       children: <Widget>[
         Text(attemptStatusLine(l10n, summary), style: theme.textTheme.titleMedium),
         if (!summary.isSubmitted && deadline != null)
-          Text(l10n.attemptDueBy(TimeOfDay.fromDateTime(deadline.toLocal()).format(context))),
+          AttemptCountdown(
+            deadline: deadline,
+            onExpired: () => ref.invalidate(attemptControllerProvider(attemptId)),
+          ),
         if (summary.autoSubmitted) Text(l10n.attemptAutoSubmitted),
         if (summary.isSubmitted && score != null) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
@@ -391,4 +396,75 @@ void showFailureSnackBar(BuildContext context, AppFailure failure) {
   final description = describeFailure(context, failure);
   ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(description.body ?? description.title)));
+}
+
+/// Time left on a timed attempt, by the device clock. The server enforces the
+/// real deadline; when this reaches zero the attempt is reloaded, and the
+/// server submits it as of the deadline.
+class AttemptCountdown extends StatefulWidget {
+  const AttemptCountdown({required this.deadline, required this.onExpired, super.key});
+
+  final DateTime deadline;
+  final VoidCallback onExpired;
+
+  @override
+  State<AttemptCountdown> createState() => _AttemptCountdownState();
+}
+
+class _AttemptCountdownState extends State<AttemptCountdown> {
+  Timer? _timer;
+  bool _expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  void _tick() {
+    if (_remaining() > Duration.zero) {
+      setState(() {});
+      return;
+    }
+    _timer?.cancel();
+    if (!_expired) {
+      _expired = true;
+      widget.onExpired();
+    }
+  }
+
+  Duration _remaining() {
+    final left = widget.deadline.difference(DateTime.now());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final left = _remaining();
+    final minutes = left.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = left.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final clock = left.inHours > 0 ? '${left.inHours}:$minutes:$seconds' : '$minutes:$seconds';
+    final endsAt = TimeOfDay.fromDateTime(widget.deadline.toLocal()).format(context);
+    final urgent = left < const Duration(minutes: 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          l10n.attemptTimeLeft(clock),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: urgent ? Theme.of(context).colorScheme.error : null,
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
+        ),
+        Text(l10n.attemptDueBy(endsAt)),
+      ],
+    );
+  }
 }

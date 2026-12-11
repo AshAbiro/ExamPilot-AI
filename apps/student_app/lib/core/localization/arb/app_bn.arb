@@ -305,5 +305,6 @@
   "planWeakBody": "{count}টি প্রশ্নে {percent}% নির্ভুলতা।",
   "planDiagnosticTitle": "একটি ডায়াগনস্টিক দিন",
   "planDiagnosticBody": "{count}টি প্রশ্নের উত্তর দিন, যাতে পরিকল্পনা দেখাতে পারে কোথায় কাজ করতে হবে।",
-  "planStartAction": "শুরু করুন"
+  "planStartAction": "শুরু করুন",
+  "attemptTimeLeft": "বাকি সময়: {time}"
 }

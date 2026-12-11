@@ -33,11 +33,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
 from app.models.enums import ContentStatus, PracticeContentOrigin, QuestionType, StudyLanguage
 
-_REVIEW_CHECKS = (
+REVIEW_CHECKS = (
     "status <> 'approved' OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL "
     "AND reviewed_by <> created_by)"
 )
-_ORIGIN_CHECKS = (
+ORIGIN_CHECKS = (
     "(origin <> 'licensed_resource' OR source_resource_id IS NOT NULL) "
     "AND (origin <> 'ai_generated' OR (ai_model IS NOT NULL AND ai_prompt_version IS NOT NULL))"
 )
@@ -48,8 +48,8 @@ class Passage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     __tablename__ = "passages"
     __table_args__ = (
-        CheckConstraint(_REVIEW_CHECKS, name="approved_requires_independent_review"),
-        CheckConstraint(_ORIGIN_CHECKS, name="origin_provenance"),
+        CheckConstraint(REVIEW_CHECKS, name="approved_requires_independent_review"),
+        CheckConstraint(ORIGIN_CHECKS, name="origin_provenance"),
         CheckConstraint("length(btrim(title)) > 0", name="title_present"),
         CheckConstraint("length(btrim(body)) > 0", name="body_present"),
     )
@@ -80,8 +80,8 @@ class Passage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 class Question(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "questions"
     __table_args__ = (
-        CheckConstraint(_REVIEW_CHECKS, name="approved_requires_independent_review"),
-        CheckConstraint(_ORIGIN_CHECKS, name="origin_provenance"),
+        CheckConstraint(REVIEW_CHECKS, name="approved_requires_independent_review"),
+        CheckConstraint(ORIGIN_CHECKS, name="origin_provenance"),
         CheckConstraint(
             "status <> 'approved' OR (explanation IS NOT NULL AND length(btrim(explanation)) > 0)",
             name="approved_requires_explanation",

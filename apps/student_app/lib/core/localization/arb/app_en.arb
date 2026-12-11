@@ -341,5 +341,7 @@
   "planDiagnosticTitle": "Take a diagnostic",
   "planDiagnosticBody": "Answer {count} questions so your plan can show what to work on.",
   "@planDiagnosticBody": {"placeholders": {"count": {"type": "int"}}},
-  "planStartAction": "Start"
+  "planStartAction": "Start",
+  "attemptTimeLeft": "Time left: {time}",
+  "@attemptTimeLeft": {"placeholders": {"time": {"type": "String"}}}
 }
