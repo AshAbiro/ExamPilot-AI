@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_shell.dart';
+import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/sign_in_screen.dart';
 import '../../features/ai_tutor/presentation/tutor_screen.dart';
 import '../../features/backend_status/presentation/server_status_screen.dart';
@@ -93,6 +94,7 @@ GoRouter buildAppRouter({String initialLocation = AppRoutes.home}) {
       ),
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: AppRoutes.signIn, builder: (context, state) => const SignInScreen()),
+      GoRoute(path: AppRoutes.account, builder: (context, state) => const AccountScreen()),
       GoRoute(
         path: AppRoutes.serverStatus,
         builder: (context, state) => const ServerStatusScreen(),

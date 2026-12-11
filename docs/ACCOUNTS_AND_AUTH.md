@@ -54,6 +54,28 @@ learner's data.
   session metadata and attempts (answers and scores); it contains no
   password hash or tokens.
 
+## App
+
+Settings has an Account section. Signed-out learners are sent to the
+sign-in screen. Signed-in learners open the Account screen, which offers:
+
+- **Study goals.** Target exam, exam date, target band (labelled as the
+  learner's own goal), current level and daily study time, saved with
+  `PATCH /me/profile`. The exam date feeds the "days until your exam" line
+  in the study plan.
+- **Password change.** This signs out the learner's other devices.
+- **Copy my data.** Copies the full export (`GET /me/export`) to the
+  clipboard as JSON.
+- **Sign out on all devices.** Ends every session, using
+  `POST /auth/logout-all`.
+- **Delete account.** Needs the password and a confirmation, and cannot be
+  undone.
+
+Notification preferences are stored by the API but not shown, because no
+reminders are sent yet.
+
+Code: `apps/student_app/lib/features/account/*`.
+
 ## Not available yet
 
 - **Password reset by e-mail:** no e-mail service is configured. Until one
@@ -64,4 +86,5 @@ learner's data.
   registration screens, but keeps tokens in memory only, so learners sign in
   again after restarting it. Persisting the refresh token needs platform
   secure storage (Keychain or Keystore), which is not added yet.
-- **Profile and onboarding screens in the app:** not built yet.
+- **Reminder notifications:** no notification service, so the reminder
+  preferences have no effect yet and are not shown in the app.

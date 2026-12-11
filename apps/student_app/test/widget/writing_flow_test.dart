@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,7 +130,9 @@ void main() {
       },
     );
     await signIn(tester);
-    tester.element(find.byType(Scaffold).first).push(AppRoutes.writingResponse('w-1'));
+    unawaited(
+      tester.element(find.byType(Scaffold).first).push<void>(AppRoutes.writingResponse('w-1')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text("Reviewer's estimated band: 6.5"), findsOneWidget);

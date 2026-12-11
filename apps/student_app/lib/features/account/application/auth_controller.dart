@@ -32,6 +32,10 @@ class AuthController extends Notifier<AuthSession?> {
     return _accept(result);
   }
 
+  /// Forgets the session locally, after the server has already ended it
+  /// (for example after signing out everywhere or deleting the account).
+  void forget() => state = null;
+
   Future<void> signOut() async {
     final session = state;
     state = null;
