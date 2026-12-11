@@ -80,6 +80,13 @@ void main() {
           sentAnswer = requestBody(request);
           return FakeResponse.json(200, checked);
         }
+        if (path == '/api/v1/tutor/status') {
+          return FakeResponse.json(200, <String, Object?>{
+            'available': false,
+            'daily_limit': 20,
+            'used_today': 0,
+          });
+        }
         throw StateError('Unexpected request to ${request.method} ${request.uri}');
       },
     );
@@ -106,6 +113,8 @@ void main() {
     expect(find.text('Correct'), findsOneWidget);
     expect(find.text("'Enormous' means very large."), findsOneWidget);
     expect(find.text('Check answer'), findsNothing); // locked
+    // No AI service on the server: no tutor button.
+    expect(find.text('Explain with AI tutor'), findsNothing);
   });
 
   testWidgets('progress shows server-computed results after sign-in', (tester) async {

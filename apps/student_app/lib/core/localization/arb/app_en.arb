@@ -11,7 +11,7 @@
   "navSettings": "Settings",
 
   "homeWelcomeTitle": "Welcome to ExamPilot AI",
-  "homeWelcomeBody": "A study companion for IELTS and university admission tests in Bangladesh. The app is in early development: the exam registry, practice with reviewed questions and progress from your own results are available now; the AI tutor will follow in a later phase. The question bank is still being built, so there may be few or no questions yet.",
+  "homeWelcomeBody": "A study companion for IELTS and university admission tests in Bangladesh. The app is in early development: the exam registry, practice with reviewed questions and progress from your own results are available now; the AI tutor works only when the server has an AI service connected. The question bank is still being built, so there may be few or no questions yet.",
   "homeBrowseExams": "Browse exams",
   "homeServerStatus": "Server status",
   "homeServerStatusBody": "Check whether the app can reach the ExamPilot server.",
@@ -70,7 +70,7 @@
   "practiceTitle": "Practice",
   "tutorTitle": "AI Tutor",
   "tutorUnavailableTitle": "The AI tutor is not available yet",
-  "tutorUnavailableBody": "The AI tutor will be added in a later phase. No AI service is connected in this version, so nothing you type is sent anywhere.",
+  "tutorUnavailableBody": "No AI service is connected to this server, so the tutor is switched off. Nothing you type is sent anywhere.",
   "progressTitle": "Progress",
   "progressEmptyTitle": "No progress yet",
   "progressEmptyBody": "Your results appear here after you submit an attempt in Practice.",
@@ -416,5 +416,15 @@
   "accountDeleteBody": "Deleting your account permanently removes your profile, attempts and writing.",
   "accountDeleteAction": "Delete account",
   "accountDeleteConfirmTitle": "Delete your account?",
-  "accountDeleteConfirmBody": "This cannot be undone. Enter your password to confirm."
+  "accountDeleteConfirmBody": "This cannot be undone. Enter your password to confirm.",
+  "tutorSignInBody": "Sign in to ask the AI tutor about questions you have already answered.",
+  "tutorHowTitle": "How it works",
+  "tutorHowBody": "The tutor explains questions whose answers you can already see: checked practice answers and submitted attempts. Open one and tap “Explain with AI tutor”. It never helps during a timed test.",
+  "tutorUsage": "Explanations used today: {used} of {limit}",
+  "@tutorUsage": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}}},
+  "tutorNotice": "Explanations are AI-generated study help. They can be wrong, are not official exam material and are not a score.",
+  "tutorExplainAction": "Explain with AI tutor",
+  "tutorQuestionLabel": "Your question (optional)",
+  "tutorAskAction": "Ask",
+  "tutorAnswerTitle": "Tutor’s explanation"
 }

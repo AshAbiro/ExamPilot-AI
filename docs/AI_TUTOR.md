@@ -13,8 +13,11 @@ does not give scores.
   `503 ai_unavailable`. No text is ever invented.
 - No real provider is connected. Turning one on needs the owner's approval
   of a provider and a budget (AGENTS.md rule 4).
-- App screen: not built yet. The app must show the tutor only when the status
-  endpoint reports `available: true`.
+- App: the AI Tutor tab shows whether the tutor is on and today's usage. An
+  "Explain with AI tutor" button appears under a revealed answer only when
+  the status endpoint reports `available: true`. It opens a sheet with an
+  optional question (at most 500 characters) and shows the answer with the
+  server's notice. Tests: `apps/student_app/test/widget/tutor_flow_test.dart`.
 
 ## Endpoints (signed-in learner)
 

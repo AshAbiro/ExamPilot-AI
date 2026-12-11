@@ -350,40 +350,11 @@ class _DataActionsState extends ConsumerState<_DataActions> {
   }
 
   Future<void> _delete() async {
-    final l10n = context.l10n;
-    final password = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final text = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.accountDeleteConfirmTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.accountDeleteConfirmBody),
-            TextField(
-              controller: password,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l10n.accountCurrentPassword),
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.accountDeleteAction),
-          ),
-        ],
-      ),
+      builder: (_) => const _DeleteAccountDialog(),
     );
-    final text = password.text;
-    password.dispose();
-    if (confirmed != true || !mounted) {
+    if (text == null || !mounted) {
       return;
     }
     setState(() => _busy = true);
@@ -430,6 +401,55 @@ class _DataActionsState extends ConsumerState<_DataActions> {
           onPressed: _busy ? null : _delete,
           icon: const Icon(Icons.delete_forever_outlined),
           label: Text(l10n.accountDeleteAction),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks for the current password; pops with it, or with null on cancel.
+///
+/// The dialog owns its controller, so the controller is disposed only after
+/// the dialog's closing animation has finished with the text field.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final TextEditingController _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.accountDeleteConfirmTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.accountDeleteConfirmBody),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l10n.accountCurrentPassword),
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+          onPressed: () => Navigator.of(context).pop(_password.text),
+          child: Text(l10n.accountDeleteAction),
         ),
       ],
     );

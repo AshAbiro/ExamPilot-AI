@@ -8,6 +8,8 @@ import '../../../core/localization/l10n.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/page_body.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../ai_tutor/application/tutor_providers.dart';
+import '../../ai_tutor/presentation/tutor_sheet.dart';
 import '../application/practice_providers.dart';
 import '../domain/attempt.dart';
 import 'attempt_labels.dart';
@@ -347,7 +349,12 @@ class _ItemCardState extends ConsumerState<_ItemCard> {
                 ),
               ),
             ],
-            if (feedback != null) _FeedbackView(feedback: feedback),
+            if (feedback != null)
+              _FeedbackView(
+                attemptId: widget.attemptId,
+                position: item.position,
+                feedback: feedback,
+              ),
           ],
         ),
       ),
@@ -355,13 +362,17 @@ class _ItemCardState extends ConsumerState<_ItemCard> {
   }
 }
 
-class _FeedbackView extends StatelessWidget {
-  const _FeedbackView({required this.feedback});
+class _FeedbackView extends ConsumerWidget {
+  const _FeedbackView({required this.attemptId, required this.position, required this.feedback});
 
+  final String attemptId;
+  final int position;
   final ItemFeedback feedback;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The tutor button exists only when the server has an AI service connected.
+    final tutorAvailable = ref.watch(tutorStatusProvider).value?.available ?? false;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final partial = !feedback.correct && feedback.scoreFraction != '0.0000';
@@ -386,6 +397,16 @@ class _FeedbackView extends StatelessWidget {
             Text(l10n.attemptExplanation, style: theme.textTheme.labelLarge),
             Text(explanation),
           ],
+          if (tutorAvailable)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () =>
+                    unawaited(showTutorSheet(context, attemptId: attemptId, position: position)),
+                icon: const Icon(Icons.forum_outlined),
+                label: Text(l10n.tutorExplainAction),
+              ),
+            ),
         ],
       ),
     );

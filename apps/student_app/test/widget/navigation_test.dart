@@ -41,7 +41,11 @@ void main() {
 
     await tester.tap(find.text('AI Tutor'));
     await tester.pumpAndSettle();
-    expect(find.text('The AI tutor is not available yet'), findsOneWidget);
+    // The tutor needs an account; signed out, it only offers sign-in.
+    expect(
+      find.text('Sign in to ask the AI tutor about questions you have already answered.'),
+      findsOneWidget,
+    );
     expect(find.byType(TextField), findsNothing);
 
     await tester.tap(find.text('Progress'));
