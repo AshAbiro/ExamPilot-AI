@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import InvalidInputError
 from app.models.account import User, UserProfile, UserSession
+from app.models.attempt import Attempt
 from app.models.exam import Exam, Subject
 from app.schemas.account import AccountExport, ProfileOut, ProfileUpdate, UserOut
 
@@ -121,4 +122,34 @@ def export_account(session: Session, user: User, *, now: datetime | None = None)
         user=UserOut.model_validate(user),
         profile=profile_out(session, get_profile(session, user)),
         sessions=sessions,
+        attempts=_export_attempts(session, user),
     )
+
+
+def _export_attempts(session: Session, user: User) -> list[dict[str, Any]]:
+    attempts = session.scalars(
+        select(Attempt).where(Attempt.user_id == user.id).order_by(Attempt.started_at)
+    )
+    return [
+        {
+            "id": str(a.id),
+            "mode": a.mode.value,
+            "status": a.status.value,
+            "started_at": a.started_at.isoformat(),
+            "submitted_at": a.submitted_at.isoformat() if a.submitted_at else None,
+            "score_points": str(a.score_points) if a.score_points is not None else None,
+            "max_points": a.max_points,
+            "items": [
+                {
+                    "position": i.position,
+                    "question_id": str(i.question_id),
+                    "response": i.response,
+                    "score_fraction": str(i.score_fraction)
+                    if i.score_fraction is not None
+                    else None,
+                }
+                for i in a.items
+            ],
+        }
+        for a in attempts
+    ]

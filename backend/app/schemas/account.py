@@ -122,3 +122,4 @@ class AccountExport(BaseModel):
     user: UserOut
     profile: ProfileOut
     sessions: list[dict[str, Any]]
+    attempts: list[dict[str, Any]] = []

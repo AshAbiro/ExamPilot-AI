@@ -49,9 +49,10 @@ learner's data.
     `EXAMPILOT_AUTH_REFRESH_TOKEN_DAYS` (default 30), rotated on every use.
   - Presenting an already-used refresh token revokes all of the account's
     sessions, because it means the token was copied.
-- **Deletion:** removes the user row, which cascades to sessions and profile
-  in the database. The export lists the account, profile and session
-  metadata; it contains no password hash or tokens.
+- **Deletion:** removes the user row, which cascades to sessions, profile
+  and exam attempts in the database. The export lists the account, profile,
+  session metadata and attempts (answers and scores); it contains no
+  password hash or tokens.
 
 ## Not available yet
 

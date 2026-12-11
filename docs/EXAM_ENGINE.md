@@ -1,0 +1,81 @@
+# Exam engine (Phase 1.10, backend)
+
+The exam engine lets a signed-in learner take a set of approved questions from
+the [question bank](QUESTION_BANK.md). The server scores every answer, and the
+learner never receives an answer key before they are allowed to see it.
+
+Code: `backend/app/models/attempt.py`, `backend/app/services/exam_engine.py`,
+`backend/app/api/v1/attempts.py`. Migration: `0006`.
+
+## Modes
+
+| Mode | Timer | When answers are revealed |
+|---|---|---|
+| `practice` | none | Each answer is checked as soon as it is given, then locked |
+| `timed` | required, 1–300 minutes | After submission |
+| `mock` | required, 1–300 minutes | After submission |
+| `diagnostic` | none | After submission |
+
+Locking practice answers stops a learner from finding the key by trying every
+option. `mock` currently behaves like `timed`. Full-length, section-by-section
+mock tests come with the IELTS modules (Phases 1.11–1.14).
+
+## Rules
+
+- **Approved questions only.** Questions are picked at random from the
+  approved bank, filtered by exam, subject and section. If fewer match than
+  requested, the attempt uses what is available and reports the real count. If
+  none match, the request fails with `409`. The bank starts empty, and the
+  engine never invents questions.
+- **Fixed questions.** An attempt stores the ids of the question versions it
+  showed. Approved questions are never edited in place, so later revisions do
+  not change attempts already started.
+- **Hidden answer keys.** Responses include a `feedback` block (score, answer
+  key and explanation) only once the item is revealed. Until then the block is
+  `null`, and no answer key or explanation appears anywhere in the response.
+- **Deadlines are enforced by the server.** An answer sent after the deadline
+  is refused with `409 attempt_expired`. An overdue attempt is submitted
+  automatically, as of its deadline, the next time it is opened, listed,
+  answered or submitted. Answers saved in time still count.
+- **Submitting is final and safe to retry.** A second submit returns the same
+  result. Nothing in a submitted attempt can change, and any later answer gets
+  `409 attempt_submitted`.
+- **Learners see only their own attempts.** Anyone else's attempt returns
+  `404`, so an id reveals nothing.
+- **Limits:** at most 20 unfinished attempts per learner, 200 questions per
+  attempt, and 4,000 bytes per answer.
+- **Scores are practice scores.** Each result carries `score_notice`: "Practice
+  score on ExamPilot questions. It is not an official exam score or band." No
+  band estimate is calculated yet.
+
+Unanswered and malformed answers score zero. Partial credit applies only to
+matching questions. See [answer keys and scoring](QUESTION_BANK.md#answer-keys-and-scoring).
+
+## API (bearer access token from `/api/v1/auth/login`)
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/v1/attempts` | Start: `{"mode", "question_count", "exam_slug"?, "subject_slug"?, "section_slug"?, "duration_minutes"?}` |
+| `GET /api/v1/attempts` | The learner's attempts, newest first (paged) |
+| `GET /api/v1/attempts/{id}` | One attempt with passages, items and any revealed feedback |
+| `PUT /api/v1/attempts/{id}/items/{position}` | Save an answer: `{"response": ...}`; `null` clears it |
+| `POST /api/v1/attempts/{id}/submit` | Submit and score |
+
+Answer shapes: a list of option keys for choice questions; `"true"`, `"false"`,
+`"not_given"` (or `"yes"`, `"no"`, `"not_given"`); a string for short answers;
+an object of item to option key for matching; and a number or numeric string
+for numeric questions.
+
+## Privacy
+
+Attempts are included in `GET /api/v1/me/export` and are deleted with the
+account.
+
+## Not done yet
+
+- Flutter screens for taking attempts.
+- Band estimates. These need validated conversion tables from official
+  sources, and must be labelled as estimates.
+- Section structure, audio playback rules and per-section timing for IELTS
+  (Phases 1.11–1.14).
+- Analytics and adaptive selection based on attempt history (Phases 1.17–1.18).

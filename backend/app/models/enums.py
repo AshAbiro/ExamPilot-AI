@@ -415,3 +415,17 @@ class QuestionType(StrEnum):
     SENTENCE_COMPLETION = "sentence_completion"
     MATCHING = "matching"
     NUMERIC = "numeric"
+
+
+class AttemptMode(StrEnum):
+    """How an attempt runs. Only ``practice`` reveals answers before submission."""
+
+    PRACTICE = "practice"  # untimed; each answer is checked (and locked) as it is given
+    TIMED = "timed"  # server-enforced deadline; results after submission
+    MOCK = "mock"  # full-length timed run; results after submission
+    DIAGNOSTIC = "diagnostic"  # untimed placement check; results after submission
+
+
+class AttemptStatus(StrEnum):
+    IN_PROGRESS = "in_progress"
+    SUBMITTED = "submitted"  # by the learner, or automatically when the deadline passed

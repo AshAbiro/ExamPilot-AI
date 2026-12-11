@@ -8,6 +8,7 @@ from app.models.acquisition import (
     ProcessingJob,
     ResourceArtifact,
 )
+from app.models.attempt import Attempt, AttemptItem
 from app.models.content import Passage, Question, QuestionOption
 from app.models.discovery import (
     AdminApiToken,
@@ -32,6 +33,8 @@ from app.models.resource import (
 __all__ = [
     "AcquisitionJob",
     "AdminApiToken",
+    "Attempt",
+    "AttemptItem",
     "ChangeEvent",
     "DiscoveryEvent",
     "DiscoveryJob",
